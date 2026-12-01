@@ -1,0 +1,8 @@
+# W05 依赖说明（三平台扩展对照脚本）
+# 主线贯穿项目 desktop_probe.py 在沙箱容器内直接使用系统包 python3-pyatspi（/usr/bin/python3）。
+# 以下为三个扩展对照脚本（w5_win_uia.py / w5_mac_ax.py / w5_linux_atspi.py）的平台条件依赖，请在对应平台虚拟环境中安装：
+#   .venv/bin/python -m pip install -r requirements.txt
+#   国内加速可加：-i https://pypi.tuna.tsinghua.edu.cn/simple
+uiautomation>=2.0.20,<3.0; sys_platform == "win32"
+atomacos>=3.2.0,<4.0; sys_platform == "darwin"
+dogtail>=0.9.11,<2.0; sys_platform == "linux"

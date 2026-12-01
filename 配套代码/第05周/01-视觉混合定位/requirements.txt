@@ -1,0 +1,4 @@
+# 建议在宿主机虚拟环境中安装：
+#   .venv/bin/python -m pip install -r 配套代码/第05周/01-视觉混合定位/requirements.txt
+Pillow>=11.0.0,<14.0.0
+pytest>=8.0.0,<10.0.0

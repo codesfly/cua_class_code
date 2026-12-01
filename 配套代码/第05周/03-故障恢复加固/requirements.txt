@@ -1,0 +1,4 @@
+# 建议在宿主机虚拟环境中安装：
+#   .venv/bin/python -m pip install -r 配套代码/第05周/03-故障恢复加固/requirements.txt
+# 说明：w14_robust_agent.py 仅使用 Python 标准库；pytest 用于运行单元测试。
+pytest>=8.0.0,<10.0.0

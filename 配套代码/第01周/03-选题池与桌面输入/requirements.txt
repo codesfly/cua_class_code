@@ -1,0 +1,8 @@
+# W03 依赖说明
+# 主线数据脚本 topics.py 仅依赖 Python 3.10+ 标准库，在宿主机 .venv 中无需安装第三方包。
+# 以下依赖仅用于沙箱桌面容器的独立虚拟环境（/config/cua-venv）：
+#   /config/cua-venv/bin/python -m pip install -r /lessons/W03/requirements.txt
+#   国内加速可加：-i https://pypi.tuna.tsinghua.edu.cn/simple
+pyautogui>=0.9.54,<1.0
+pyperclip>=1.8.2,<2.0
+opencv-python>=4.9,<5.0   # 仅在扩展找图使用 confidence= 参数时需要

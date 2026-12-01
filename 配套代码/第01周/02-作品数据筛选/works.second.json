@@ -1,0 +1,14 @@
+[
+  {
+    "work_id": "P101",
+    "title": "酸奶配料排序",
+    "plays": 2100,
+    "source_ref": "course:P101"
+  },
+  {
+    "work_id": "P102",
+    "title": "果汁含量标识",
+    "plays": 900,
+    "source_ref": "course:P102"
+  }
+]

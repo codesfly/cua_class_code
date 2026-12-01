@@ -1,0 +1,9 @@
+# W7 依赖 · 浏览器反检测与稳定性（选修扩展）
+# 主线贯穿项目 network_lab.py 仅使用 Python 3.10+ 标准库，无需安装以下依赖。
+# 如需体验选修反检测脚本，请在独立虚拟环境中安装：
+#   .venv/bin/python -m pip install -r requirements.txt
+#   国内慢加：-i https://pypi.tuna.tsinghua.edu.cn/simple
+#   curl_cffi 需 Python 3.10+；Camoufox 首次运行会拉取 Firefox 内核
+curl_cffi>=0.7,<1.0    # TLS/JA3 指纹拟态直取
+camoufox>=0.4,<1.0     # 内核级反检测浏览器
+playwright>=1.50,<2.0  # detect_check 用普通 Playwright

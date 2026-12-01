@@ -1,0 +1,21 @@
+# 可选扩展：用 ssh 连一个本地容器，完整练一遍 ssh（非 6 周主线必做）
+# （日常拿主线沙箱 shell 在学员仓库根目录运行：docker compose -f sandbox/docker-compose.yml exec sandbox bash）
+# 用法：放进 cua-camp/ssh-lab/ 文件夹（和 sandbox 平级）。
+# 启动前务必先在宿主机确认公钥文件存在（例如执行 ls -l ~/.ssh/id_ed25519.pub，没有则先 ssh-keygen -t ed25519）；
+# 若该文件不存在，Docker 会在宿主机自动建一个同名空目录并导致 sshd 启动失败。
+# 建议先用 docker pull 拉取镜像并通过 docker image inspect 记录固定 digest，再以环境变量 CUA_SSH_LAB_IMAGE 固定镜像（不要在生产环境使用无说明的 :latest）。
+# 然后在 ssh-lab/ 目录下执行：docker compose up -d && ssh -p 2222 student@127.0.0.1
+services:
+  ssh-lab:
+    image: ${CUA_SSH_LAB_IMAGE:-lscr.io/linuxserver/openssh-server:latest}
+    container_name: ssh-lab
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Shanghai
+      - PUBLIC_KEY_FILE=/keys/id_ed25519.pub   # 启动前请确认宿主机该公钥文件真实存在
+      - USER_NAME=student
+    volumes:
+      - ~/.ssh/id_ed25519.pub:/keys/id_ed25519.pub:ro
+    ports:
+      - "127.0.0.1:2222:2222"

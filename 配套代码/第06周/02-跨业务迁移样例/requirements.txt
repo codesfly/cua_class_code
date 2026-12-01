@@ -1,0 +1,7 @@
+# 建议在宿主机虚拟环境中安装：
+#   .venv/bin/python -m pip install -r 配套代码/第06周/02-跨业务迁移样例/requirements.txt
+langgraph>=1.0.0,<2.0.0
+openai>=1.60.0,<3.0.0
+openpyxl>=3.1.0,<4.0.0
+pypdf>=4.0.0,<7.0.0
+pytest>=8.0.0,<10.0.0

@@ -1,0 +1,21 @@
+# 在初始化后的学员仓库根目录运行：docker compose -f sandbox/docker-compose.yml up -d
+# 只映射本机 HTTPS（127.0.0.1）；课件只读、练习输出单独挂载，不挂载宿主桌面或 Docker socket。
+# 默认 tag `ubuntu-xfce` 为上游滚动频道；如需固定本次实测镜像，拉取后运行
+# `docker image inspect --format '{{index .RepoDigests 0}}' lscr.io/linuxserver/webtop:ubuntu-xfce`
+# 记录摘要，再通过 `export CUA_WEBTOP_IMAGE=<镜像名@sha256:...>`（或离线包镜像地址）锁定启动。
+services:
+  sandbox:
+    image: ${CUA_WEBTOP_IMAGE:-lscr.io/linuxserver/webtop:ubuntu-xfce}
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Asia/Shanghai
+      PIXELFLUX_WAYLAND: "false"
+    ports:
+      - "127.0.0.1:${CUA_LAB_PORT:-3001}:3001"
+    volumes:
+      - ./sandbox-data:/config
+      - ../lessons:/lessons:ro
+      - ../private/lab:/work
+    shm_size: "1gb"
+    restart: "no"

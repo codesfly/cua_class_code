@@ -1,0 +1,59 @@
+# 桌面受限运行底座参考配置（W13 扩展线：webtop 生产化收紧版）
+#
+# 说明：
+#   1. 6 周主线无界面数据部署请优先使用 实战案例/05-IP工作助手/Dockerfile（cua-ip-data:local）。
+#   2. 本 compose 用于需要图形桌面（X11/Playwright/PyAutoGUI）的扩展运行底座。
+#   3. 上线前请通过 `docker image inspect` 获取实际镜像 digest 并写入 .env：
+#        WEBTOP_IMAGE=lscr.io/linuxserver/webtop@sha256:<实际摘要>
+#      所有密钥仅通过 env_file（不入 Git）注入，会话与产物落具名卷。
+
+services:
+  cua-assistant:
+    image: ${WEBTOP_IMAGE:-lscr.io/linuxserver/webtop:ubuntu-xfce}
+    container_name: cua-assistant
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+      - /run:rw,nosuid,size=64m
+      - /var/tmp:rw,noexec,nosuid,size=128m
+      - /var/log:rw,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Shanghai
+      - PIXELFLUX_WAYLAND=false                         # 强制 X11——桌面自动化命根子
+      - DOCKER_MODS=linuxserver/mods:universal-cron     # 启用受控 cron 守护进程（与 ./crontab 配套）
+    volumes:
+      # 代码与定时任务文件一律只读挂载，防止容器内进程篡改宿主机源码或提权改 cron
+      - .:/cua-camp/assistant:ro
+      - ./crontab:/etc/cron.d/cua-assistant:ro
+      # 运行态持久化全部限定在非 root 用户 abc（/config）的专用具名卷
+      - cua-config:/config
+      - cua-sessions:/config/.cua-sessions
+      - cua-briefings:/config/briefings
+    ports:
+      # 仅绑定宿主机回环网卡，禁止暴露到 0.0.0.0 局域网
+      - "127.0.0.1:3001:3001"
+      - "127.0.0.1:3000:3000"
+    shm_size: "1gb"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4g
+    restart: unless-stopped
+
+volumes:
+  cua-config:       # 非 root 桌面用户配置与独立虚拟环境（/config/cua-venv）
+  cua-sessions:     # 会话持久化：在卷里、不在仓库——凭据永不入 Git
+  cua-briefings:    # 历史简报持久化：容器删了重建还在

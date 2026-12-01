@@ -1,0 +1,8 @@
+# W4 依赖 · pyautogui 实战 + 跨平台坑
+# 请在项目独立虚拟环境中安装（宿主用 .venv/bin/python，沙箱容器用 /config/cua-venv/bin/python）：
+#   .venv/bin/python -m pip install -r requirements.txt
+#   国内慢加：-i https://pypi.tuna.tsinghua.edu.cn/simple
+pyautogui>=0.9.54,<1.0         # 鼠标键盘控制、截图、找图
+pyperclip>=1.8.2,<2.0          # 中文走剪贴板粘贴（Linux 另需系统包 xclip）
+opencv-python>=4.9,<5.0        # 找图 confidence= 参数依赖它；不装则退化为精确匹配
+pillow>=10.0,<14.0             # 截图依赖（pyautogui 间接需要）

@@ -1,0 +1,17 @@
+<!-- cua-sandbox.wsb —— 双击即起一个「一次性」Windows 沙箱（Win Pro/Ent 自带）。
+     安全收紧：宿主机代码目录必须 ReadOnly=true（严禁让沙箱直接回写宿主机目录），
+     禁用剪贴板重定向、启用 ProtectedClient 并限制内存上限。
+     使用前请将 HostFolder 改为你本机专用只读输入目录路径。 -->
+<Configuration>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\cua-camp-readonly</HostFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <Networking>Enable</Networking>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <ProtectedClient>Enable</ProtectedClient>
+  <MemoryInMB>4096</MemoryInMB>
+  <LogonCommand><Command>cmd /c echo 沙箱已起（只读映射）</Command></LogonCommand>
+</Configuration>

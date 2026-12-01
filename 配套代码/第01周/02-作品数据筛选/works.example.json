@@ -1,0 +1,20 @@
+[
+  {
+    "work_id": "P001",
+    "title": "酱油国标怎么看",
+    "plays": 1800,
+    "source_ref": "course:P001"
+  },
+  {
+    "work_id": "P002",
+    "title": "牛奶国标速查",
+    "plays": 500,
+    "source_ref": "course:P002"
+  },
+  {
+    "work_id": "P003",
+    "title": "代糖配料避坑",
+    "plays": 1200,
+    "source_ref": "course:P003"
+  }
+]

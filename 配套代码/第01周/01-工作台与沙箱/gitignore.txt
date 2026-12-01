@@ -1,0 +1,19 @@
+# 本地环境、身份信息和运行私有材料
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+.ssh/
+*.pem
+*.key
+.playwright/
+private/
+sandbox/sandbox-data/
+sandbox-data/
+trace.zip
+**/trace.zip
+.cua-creator-profile/
+.cua-verify-profile/
+.DS_Store
+# 脱敏后的 evidence/ 和课程模拟 outputs/ 可以提交；提交前逐项核对。

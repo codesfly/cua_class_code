@@ -1,0 +1,42 @@
+# macOS / editor noise
+.DS_Store
+._*
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+
+# Node / browser tooling
+node_modules/
+playwright-report/
+test-results/
+
+# Secrets and local runtime data
+.env
+.env.*
+!.env.example
+data/
+private/
+sandbox-data/
+auth_state.json
+trace.zip
+.cua-creator-profile/
+.cua-verify-profile/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and temporary outputs
+*.log
+tmp/
+temp/

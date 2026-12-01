@@ -1,0 +1,7 @@
+# W8 依赖说明（混合桌面到网页扩展脚本 w8_hybrid_desktop_to_web.py）
+# 请在独立虚拟环境中安装：
+#   .venv/bin/python -m pip install -r requirements.txt
+#   .venv/bin/playwright install chromium
+#   国内加速可加：-i https://pypi.tuna.tsinghua.edu.cn/simple
+playwright>=1.50,<2.0
+dogtail>=0.9.11,<2.0; sys_platform == "linux"

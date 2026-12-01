@@ -1,0 +1,5 @@
+# W13 隔离运行与部署 · 环境依赖说明
+# 本目录主线使用 Docker + 贯穿项目 Dockerfile（实战案例/05-IP工作助手/Dockerfile，仅依赖 Python 标准库）。
+# 宿主机若需运行贯穿项目验收或扩展脚本，请统一使用 .venv 安装：
+#   .venv/bin/python -m pip install -r 实战案例/05-IP工作助手/requirements.txt
+pytest>=8.0.0,<10.0.0

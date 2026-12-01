@@ -1,0 +1,9 @@
+# 建议在宿主机虚拟环境中安装：
+#   .venv/bin/python -m pip install -r 配套代码/第04周/02-LangGraph状态图与审批/requirements.txt
+langgraph>=1.0.0,<2.0.0
+langgraph-checkpoint-sqlite>=2.0.0,<4.0.0
+openai>=1.60.0,<3.0.0
+Pillow>=11.0.0,<14.0.0
+pyautogui>=0.9.54,<1.0.0
+pyperclip>=1.9.0,<2.0.0
+pytest>=8.0.0,<10.0.0

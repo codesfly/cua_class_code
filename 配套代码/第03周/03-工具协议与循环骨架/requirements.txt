@@ -1,0 +1,4 @@
+# 建议在宿主机虚拟环境中安装：
+#   .venv/bin/python -m pip install -r 配套代码/第03周/03-工具协议与循环骨架/requirements.txt
+# 说明：w9_loop_skeleton.py 仅使用 Python 标准库；pytest 用于运行单元测试。
+pytest>=8.0.0,<10.0.0

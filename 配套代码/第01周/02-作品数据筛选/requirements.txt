@@ -1,0 +1,6 @@
+# W02 依赖说明
+# 主线脚本 works.py 仅依赖 Python 3.10+ 标准库，在宿主机 .venv 中无需额外安装第三方包。
+# 历史鼠标演示脚本（w2_demo.py、w2_homework.py、check_display.py、show_cursor.py）仅在沙箱容器虚拟环境中可选使用：
+#   /config/cua-venv/bin/python -m pip install -r requirements.txt
+#   国内加速可加：-i https://pypi.tuna.tsinghua.edu.cn/simple
+pyautogui==0.9.54

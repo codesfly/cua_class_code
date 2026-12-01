@@ -1,0 +1,6 @@
+# W01 依赖说明
+# 宿主机主线脚本（init_project.py、check_env.py）仅依赖 Python 3.10+ 标准库，无需安装第三方包。
+# 以下依赖仅用于沙箱桌面容器内虚拟环境（/config/cua-venv），供 lab_input.py 及历史参考脚本使用：
+#   /config/cua-venv/bin/python -m pip install -r /lessons/W01/requirements.txt
+#   国内加速可加：-i https://pypi.tuna.tsinghua.edu.cn/simple
+pyautogui==0.9.54
