@@ -7,10 +7,12 @@ python3 配套代码/第01周/01-工作台与沙箱/init_project.py "$HOME/cua-c
 cd "$HOME/cua-camp"
 python3 -m venv .venv
 .venv/bin/python lessons/W01/check_env.py --require-docker
+.venv/bin/python lessons/W01/python_basics.py
 ```
 
 - 路径带空格或中文时始终加双引号（`"$HOME/cua-camp"`）；省略参数时默认创建在 `"$HOME/cua-camp"`。
 - `init_project.py` 遇到已存在路径会退出 `1` 并拒绝覆盖；整门课沿用同一个仓库，不要重跑清空。
+- 零基础先跑一遍 `lessons/W01/python_basics.py` 对照理解变量、列表/字典、条件/循环、函数、类与对象、模块导入 6 块积木（详细速查见 `lessons/W02/w2_cheatsheet.md`）。
 
 ## 2. Git 忽略规则与本地提交（宿主机）
 

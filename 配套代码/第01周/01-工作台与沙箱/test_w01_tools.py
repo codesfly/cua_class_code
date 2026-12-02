@@ -34,6 +34,7 @@ def test_init_project_creates_expected_tree_and_refuses_overwrite(tmp_path: Path
     assert (target / "sandbox" / "docker-compose.yml").is_file()
     assert (target / "lessons" / "W01" / "check_env.py").is_file()
     assert (target / "lessons" / "W01" / "show_cursor.py").is_file()
+    assert (target / "lessons" / "W01" / "python_basics.py").is_file()
     assert (target / "lessons" / "W02" / "works.py").is_file()
     assert (target / "lessons" / "W03" / "topics.py").is_file()
     assert (target / "lessons" / "W03" / "inbox.conflict.csv").is_file()
