@@ -15,7 +15,7 @@ cd "$HOME/cua-camp"
 python3 lessons/W01/check_env.py --require-docker
 ```
 
-预期初始化打印 `[ok] 已创建 …/cua-camp`，环境检查列出 Python、Git 和 Docker 版本。初始化脚本只复制课程白名单文件，目标路径已存在时退出 1，保留现有内容；不要为了重跑删除旧仓库。之后每周先 `cd "$HOME/cua-camp"`，不再初始化。
+预期初始化打印 `[ok] 已创建 …/cua-camp`，环境检查列出 Python、Git 和 Docker 版本。初始化脚本只复制课程白名单文件（省略目标路径参数时也默认创建在 `"$HOME/cua-camp"`），目标路径已存在时退出 1，保留现有内容；不要为了重跑删除旧仓库。之后每周先 `cd "$HOME/cua-camp"`，不再初始化。
 
 学员仓库结构：
 
@@ -42,7 +42,7 @@ python3 -m venv .venv
 ## 第一次本地提交
 
 ```bash
-git init
+git init -b main
 git check-ignore .env .playwright/auth_state.json private/example.txt sandbox/sandbox-data/example.txt
 ```
 

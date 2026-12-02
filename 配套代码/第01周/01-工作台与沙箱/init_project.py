@@ -16,7 +16,13 @@ MODULES: list[tuple[str, str, list[str]]] = [
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destination", type=Path)
+    parser.add_argument(
+        "destination",
+        nargs="?",
+        type=Path,
+        default=Path.home() / "cua-camp",
+        help="目标学员仓库路径（默认 $HOME/cua-camp）",
+    )
     args = parser.parse_args(argv)
     week1_root = Path(__file__).resolve().parent.parent
     w01_src = week1_root / "01-工作台与沙箱"

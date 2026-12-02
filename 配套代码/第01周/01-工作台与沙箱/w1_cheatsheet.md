@@ -9,16 +9,16 @@ python3 -m venv .venv
 .venv/bin/python lessons/W01/check_env.py --require-docker
 ```
 
-- 路径带空格或中文时始终加双引号（`"$HOME/cua-camp"`）。
+- 路径带空格或中文时始终加双引号（`"$HOME/cua-camp"`）；省略参数时默认创建在 `"$HOME/cua-camp"`。
 - `init_project.py` 遇到已存在路径会退出 `1` 并拒绝覆盖；整门课沿用同一个仓库，不要重跑清空。
 
 ## 2. Git 忽略规则与本地提交（宿主机）
 
 ```bash
-git init
+git init -b main
 git check-ignore -v .env .playwright/auth_state.json private/example.txt sandbox/sandbox-data/example.txt
-git add .gitignore task.md lessons sandbox/docker-compose.yml evidence/week1.md
-git diff --cached --stat
+git add .gitignore task.md lessons sandbox/docker-compose.yml evidence/w01.md
+git --no-pager diff --cached --stat
 git status --short
 git commit -m "W1 建立 IP 助手学习工作台"
 ```

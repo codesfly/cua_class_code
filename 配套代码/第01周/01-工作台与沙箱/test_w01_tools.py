@@ -51,6 +51,20 @@ def test_init_project_creates_expected_tree_and_refuses_overwrite(tmp_path: Path
     assert "目标路径已存在" in second.stderr
 
 
+def test_init_project_defaults_to_home_cua_camp(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _load_module("w01_init_project_default_test", "init_project.py")
+    monkeypatch.setattr(mod.Path, "home", classmethod(lambda cls: tmp_path))
+    assert mod.main([]) == 0
+    expected = tmp_path / "cua-camp"
+    assert (expected / "task.md").is_file()
+    assert (expected / ".gitignore").is_file()
+    with pytest.raises(SystemExit) as exc:
+        mod.main([])
+    assert exc.value.code == 1
+
+
 def test_init_project_cleans_partial_dir_on_copy_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
