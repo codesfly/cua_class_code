@@ -38,7 +38,7 @@ python3 -m venv .venv
 .venv/bin/python lessons/W01/python_basics.py
 ```
 
-虚拟环境隔离 Python 包，不隔离鼠标、文件权限或操作系统。W2、W3 的数据代码只有标准库依赖；零基础同学可以先跑一遍 `lessons/W01/python_basics.py` 摸透变量、列表字典、条件循环、函数、类与对象、模块导入这 6 块积木（配合 `lessons/W02/w2_cheatsheet.md` 随手速查）。AI 工作台任选自己已能使用的编程助手；给它读 `task.md`，请它说明输入、输出、人工确认点。对照原文检查并把一条修正写进 `evidence/w01.md`。暂时无工具可用时先由自己标注这三项，工具接入另记，不把人工结果冒充模型输出。
+虚拟环境隔离 Python 包，不隔离鼠标、文件权限或操作系统。W2、W3 的数据代码只有标准库依赖；零基础同学可以先跑一遍 `lessons/W01/python_basics.py` 摸透变量、列表字典、条件循环、函数、类与对象、模块导入这 6 块积木（终端常用命令、`.venv`、Git 与 Docker 速查见 `lessons/W01/w1_cheatsheet.md`，Python 语法速查见 `lessons/W02/w2_cheatsheet.md`）。AI 工作台任选自己已能使用的编程助手；给它读 `task.md`，请它说明输入、输出、人工确认点。对照原文检查并把一条修正写进 `evidence/w01.md`。暂时无工具可用时先由自己标注这三项，工具接入另记，不把人工结果冒充模型输出。
 
 ## 第一次本地提交
 
