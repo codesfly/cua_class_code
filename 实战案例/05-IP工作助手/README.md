@@ -36,7 +36,7 @@ cp -R "$MATERIALS/实战案例/05-IP工作助手" lessons/ip_assistant
 | recording_board.py | W1 第 09 节：把查证卡 + 去 AI 味口播稿转为 4 幕抖音录屏画板 HTML（含安全区与同步提词器） |
 | Dockerfile | W13 无界面任务的最小部署，桌面执行器另运行 |
 | evaluate.py | W15 固定流程与回放策略的同任务评测，不是云模型成绩 |
-| verify_assistant.py | 线 B 查证助手：检索标准 → 定位条款 → 截图 → 对照配料表 → 组装查证卡（见 双线说明） |
+| verify_assistant.py | 线 B 查证助手：检索标准 → 定位条款 → 截图 → 对照配料表 → 组装查证卡 |
 | evidence_card.py / gb_whitelist.json | 查证卡格式、标准号白名单；草稿箱门禁、查证助手与判分共用 |
 | verify_project.py / verify_desktop.py | 讲师和维护者的集成验收，学员作业另有自主修改 |
 

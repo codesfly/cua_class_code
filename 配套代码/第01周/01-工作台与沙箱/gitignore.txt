@@ -16,4 +16,7 @@ trace.zip
 .cua-creator-profile/
 .cua-verify-profile/
 .DS_Store
-# 脱敏后的 evidence/ 和课程模拟 outputs/ 可以提交；提交前逐项核对。
+outputs/videos/
+*.mp4
+*.mov
+# 脱敏后的 evidence/ 和课程模拟 outputs/（不含大体积视频）可以提交；提交前逐项核对。
