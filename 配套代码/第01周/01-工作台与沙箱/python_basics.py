@@ -49,18 +49,18 @@ def main() -> int:
 
     print("\n=== 2. 列表（按序号排队）与字典（按字段名贴标签） ===")
     tags = ["配料表", "国标GB", "零添加"]
-    work = {"work_id": "W001", "title": title, "plays": plays}
+    work = {"work_id": "W001", "title": "配料表前三位", "plays": 1520}
     print("第一个标签 tags[0] =", tags[0])
     print("按标签读标题 work['title'] =", work["title"])
     print("安全读缺失字段 work.get('author', '未填写') =", work.get("author", "未填写"))
     print("检查字段存在 'work_id' in work =", "work_id" in work)
 
-    print("\n=== 3. 缩进、条件判断与两种循环（for / while） ===")
     sample_works = [
         {"work_id": "W001", "title": "配料表前三位", "plays": 1520},
         {"work_id": "W002", "title": "随手拍草稿", "plays": 420},
         {"work_id": "W003", "title": "国标 GB2760 怎么查", "plays": 2860},
     ]
+    print("\n=== 3. 缩进、条件判断与两种循环（for / while） ===")
     for item in sample_works:
         if item["plays"] >= 2000:
             level = "重点备选"
