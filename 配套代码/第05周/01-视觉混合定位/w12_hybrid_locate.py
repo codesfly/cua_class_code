@@ -1,8 +1,8 @@
 """W12 · 混合定位：先元素、失败回退真实像素锚点视觉定位 —— 含「置灰按钮」与「双标记歧义阻断」。
 
 三层局限回顾（速查表第一节）：
-  1a 通用模型猜坐标不准 → 1b grounding 专测也有 OOD 失手 → 1c 就算框得再准，
-  **视觉拿不到控件状态**（enabled / value / role）——置灰按钮就是 1c 的活演示。
+  通用模型猜坐标会偏 → grounding 专测遇到陌生界面也会失手 → 就算位置框得再准，
+  仍存在**视觉语义盲区（拿不到 enabled / value / role 等控件状态）**——置灰按钮就是典型演示。
 
 混合决策（本文件的主角 smart_locate）：
   ① 先查元素树：拿得到 → 连状态一起拿（能不能点一眼可见；置灰直接保留并由上层阻断，绝不换视觉绕过）
@@ -174,7 +174,7 @@ def main(argv=None) -> int:
     r = smart_locate("保存", DEMO_TREE)
     assert r["via"] == "element" and r["enabled"] is True
 
-    print("\n── 场景 2：置灰按钮（1c 天花板的活演示）──")
+    print("\n── 场景 2：置灰按钮（视觉语义盲区的现场演示）──")
     r = smart_locate("提交", DEMO_TREE)
     if r["enabled"] is False:
         print("  → 元素树一眼看出 enabled=False：不该点，且禁止回退视觉绕过。")
