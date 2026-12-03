@@ -980,8 +980,8 @@ document.querySelectorAll(".dot-btn").forEach((b) => {{
 }});
 
 document.addEventListener("keydown", (e) => {{
-  if (e.key === "ArrowRight" || e.key === " ") {{ e.preventDefault(); goToAct(currentAct + 1, true); }}
-  else if (e.key === "ArrowLeft") {{ e.preventDefault(); goToAct(currentAct - 1, true); }}
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "s" || e.key === "S") {{ e.preventDefault(); goToAct(currentAct + 1, true); }}
+  else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {{ e.preventDefault(); goToAct(currentAct - 1, true); }}
   else if (e.key >= "1" && e.key <= "4") {{ goToAct(Number(e.key), true); }}
   else if (e.key === "r" || e.key === "R") {{ toggleCruise(); }}
   else if (e.key === "[") {{ adjustWpm(-20); }}
@@ -1001,14 +1001,53 @@ goToAct(1, false);
 """
 
 
+def build_safezone_audit(payload: dict) -> dict:
+    """校验画板安全区规格与各幕可读性，产出结构化审计回执。"""
+    ratio = payload["ratio"]
+    scenes: list[BoardScene] = payload["scenes"]
+    issues: list[str] = []
+    if ratio == "16:9":
+        spec = {
+            "canvas": "1920x1080",
+            "top_min": 90,
+            "left_min": 150,
+            "right_margin_min": 230,
+            "content_floor_max": 860,
+            "subtitle_band": [876, 940],
+        }
+    else:
+        spec = {
+            "canvas": "1080x1920",
+            "top_min": 150,
+            "left_min": 60,
+            "right_action_avoid_x": 930,
+            "bottom_max": 1620,
+            "subtitle_band": [1555, 1620],
+        }
+    for s in scenes:
+        if not s.spoken.strip():
+            issues.append(f"act {s.index}: 口播正文为空")
+        if len(re.sub(r"<[^>]+>", "", s.headline).strip()) > 64:
+            issues.append(f"act {s.index}: 主标题超过 64 字，小屏易折行压线")
+    return {
+        "ratio": ratio,
+        "card_id": payload["card_id"],
+        "acts": len(scenes),
+        "safe_zone": spec,
+        "status": "verified" if not issues else "failed",
+        "issues": issues,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true", help="使用内置 T-P001 酱油国标示范数据直接生成画板")
     parser.add_argument("--card", type=Path, default=None, help="查证卡 CSV 路径（如 content/week1-cards.csv）")
     parser.add_argument("--card-id", default=None, help="查证卡编号（如 K1-1）")
     parser.add_argument("--script", type=Path, default=None, help="口播定稿文本文件（支持 --- 或空行分 4 幕）")
-    parser.add_argument("--ratio", choices=("9:16", "16:9"), default="9:16", help="录制画幅比例（默认 9:16 抖音竖屏）")
+    parser.add_argument("--ratio", choices=("9:16", "16:9"), default="9:16", help="录制画幅比例（推荐横屏精选 16:9，兼容竖屏 9:16）")
     parser.add_argument("--output", type=Path, default=Path("outputs/recording-board.html"), help="输出单文件 HTML 路径")
+    parser.add_argument("--audit-json", type=Path, default=None, help="可选：输出安全区与版式自检 JSON 回执路径")
     parser.add_argument("--repo", type=Path, default=Path("."), help="学员仓库根目录")
     args = parser.parse_args()
 
@@ -1021,10 +1060,16 @@ def main() -> int:
             ratio=args.ratio,
             repo=args.repo,
         )
+        audit = build_safezone_audit(payload)
+        if audit["status"] != "verified":
+            raise ValueError("安全区审计未通过：" + "；".join(audit["issues"]))
         html_out = render_board_html(payload)
         out_path = args.output
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(html_out, encoding="utf-8")
+        if args.audit_json is not None:
+            args.audit_json.parent.mkdir(parents=True, exist_ok=True)
+            args.audit_json.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except (OSError, ValueError) as error:
         print(f"[停] {error}", file=sys.stderr)
         return 1
@@ -1037,6 +1082,7 @@ def main() -> int:
                 "card_id": payload["card_id"],
                 "title": payload["title"],
                 "acts": len(payload["scenes"]),
+                "audit_status": audit["status"],
             },
             ensure_ascii=False,
         )

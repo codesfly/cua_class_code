@@ -13,7 +13,7 @@ from pathlib import Path
 
 WHITELIST = Path(__file__).with_name("gb_whitelist.json")
 CARD_HEADER = ["observed_on", "card_id", "title", "gb_code", "clause", "photo", "gb_shot", "judgement", "rejected"]
-CODE_RE = re.compile(r"GB\s*(/\s*T)?\s*(\d{3,6}(?:\.\d+)?)(?:\s*[-—–]\s*(\d{4}))?", re.IGNORECASE)
+CODE_RE = re.compile(r"(GB|QB)\s*(/\s*T)?\s*(\d{3,6}(?:\.\d+)?)(?:\s*[-—–]\s*(\d{4}))?", re.IGNORECASE)
 SPEC_RE = re.compile(r"^SPEC\s*:\s*([ACDEF])\s*:\s*(\S.{1,80})$", re.IGNORECASE)
 BIZ_RE = re.compile(r"^BIZ\s*:\s*([A-Za-z0-9_-]{2,24})\s*:\s*(\S.{1,80})$", re.IGNORECASE)
 TRACK_PREFIX_RE = re.compile(r"^(?:SPEC|BIZ)\s*:", re.IGNORECASE)
@@ -70,7 +70,8 @@ def normalize(code: str) -> str | None:
     m = CODE_RE.fullmatch(code.strip()) or CODE_RE.search(code)
     if not m:
         return None
-    return f"GB{'/T' if m.group(1) else ''} {m.group(2)}" + (f"-{m.group(3)}" if m.group(3) else "")
+    prefix = m.group(1).upper()
+    return f"{prefix}{'/T' if m.group(2) else ''} {m.group(3)}" + (f"-{m.group(4)}" if m.group(4) else "")
 
 
 def parse_anchor(code: str) -> tuple[str, str] | None:

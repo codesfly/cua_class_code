@@ -1,8 +1,8 @@
-# W3 · 文件、异常、去重与首次桌面输入
+# W3 · 选题池防重、口播双闸与 TTS 读音转写
 
-> 对应 6 周课第 1 周（08–10 节），主线作业见 第 1 周综合作业。沿用 [W2](../02-作品数据筛选/README.md) 的 `outputs/selected.json`，在 W1 建立的学员仓库运行。选题模块改编自原 12 周版 `W03/topics.py`；桌面练习只在课程容器运行。
+> 对应 6 周课第 1 周（05–06 节），主线作业见 第 1 周综合作业。沿用 [W2](../02-作品数据筛选/README.md) 的 `outputs/selected.json`，在 W1 建立的学员仓库运行。
 
-## 1. 从作品到选题
+## 1. 从作品到选题池（幂等防重与独占导出）
 
 ```bash
 cd "$HOME/cua-camp"
@@ -38,44 +38,22 @@ cmp outputs/candidates.before.csv outputs/candidates.csv
 
 在 `pick` 生成的 Markdown 中增加一行 `- 下步核对：标题与来源是否一致`，保持原来的 ID 和来源字段。另存为 `outputs/topic.review.md`，用 `diff outputs/topic.md outputs/topic.review.md` 检查只多了预期内容。`diff` 有差异时退出码 1 是正常结果。不要通过改原 ID 绕过重复校验。
 
-## 4. 在隔离桌面自动输入
+## 4. 口播双闸质检、红线拦截与 TTS 读音转写（第 06 节必做）
 
-宿主从学员仓库启动沙箱：
-
-```bash
-docker compose -f sandbox/docker-compose.yml start
-```
-
-打开本机沙箱桌面，在**沙箱内终端**运行：
+在学员仓库根目录运行 `publish_check.py`，对导出的 `outputs/topic.md` 执行合规红线（涉医词、极限词、站外导流词）、去 AI 词表、结构闸与入口标题 `≤30` 字检查，并自动把 `0.80 g/100mL`、`GB/T 18186-2025` 等斜杠与编号转写成 TTS 不会误读的中文读法：
 
 ```bash
-/config/cua-venv/bin/python /lessons/W03/lab_input.py --mode auto --output /work/w03-auto.json
+cd "$HOME/cua-camp"
+.venv/bin/python lessons/W03/publish_check.py --topic outputs/topic.md --mode pass \
+  --receipt evidence/artifacts/week1/script_gate.json --tts-out outputs/script.tts.txt
+.venv/bin/python lessons/W03/publish_check.py --topic outputs/topic.md --mode redline \
+  --receipt evidence/artifacts/week1/redline_block.json; echo $?
 ```
 
-程序打开自己的输入窗口，3 秒后通过 PyAutoGUI 点击输入框并输入 T-P001，再读取控件内容验证。请勿在倒计时中切窗口；鼠标若已经在屏幕角落会直接急停，先手动移离。预期 `status=verified` 且 `actual=T-P001`。这里只使用本程序提供的坐标，W4 再学习通用定位与缩放。
-
-关掉练习窗口，再做急停：
-
-```bash
-/config/cua-venv/bin/python /lessons/W03/lab_input.py --mode stop --output /work/w03-stop.json
-```
-
-这一模式实际把容器鼠标移到角落，再尝试输入，触发 `FailSafeException`。预期 `status=stopped`、`actual` 为空、退出码 2，不重试、不写字。关闭窗口后手动把鼠标移离角落，才开始下一次练习。也可在等待时按 Esc 停止。
-
-第一次创建窗口到验证最多 60 秒。缺依赖、错误焦点、人工关闭都不能记成成功；W1 的依赖安装步骤见对应 README。`--close-after-result` 可在批量验收时自动关掉本次练习窗口，普通上课不必加。
-
-宿主查看：
-
-```bash
-cat private/lab/w03-auto.json
-cat private/lab/w03-stop.json
-docker compose -f sandbox/docker-compose.yml stop
-```
-
-把文字记录摘录到 `evidence/w03.md`，不提交整个沙箱数据目录。源数据来自 W2，输出 `topic.md` 与选题池交给 W4–W8 贯穿项目。
+预期：`--mode pass` 退出码 `0`，生成 `status=verified` 的回执与中文读法文件 `outputs/script.tts.txt`；`--mode redline` 命中违规红线与 AI 套话后立即拦停，退出码 `2`，生成 `status=blocked` 回执且不写出 TTS 文本。
 
 ## 验收与参考
 
-**6 周课必做提交**统一按 第 1 周综合作业 执行：用个人题面跑通数据链与容器桌面回执（`evidence/artifacts/week1/auto.json`、`stop.json`）、交 3 张查证卡、整理不超过一页的 4 小节 `evidence/week1.md`（实际环境 / 失败与修复 / 自主修改 / AI 使用台账），并用 `.venv/bin/python "$MATERIALS/配套代码/grading/grade.py" --repo . --week 1` 本地自查。参考 [PyAutoGUI 急停说明](https://pyautogui.readthedocs.io/en/latest/#fail-safes)：急停异常必须退出，不能被宽泛的重试捕获。
+**6 周课必做提交**统一按 第 1 周综合作业 执行：用个人题面跑通 `works.py`、`topics.py` 与 `publish_check.py`（产出 `evidence/artifacts/week1/script_gate.json`、`redline_block.json` 及 `outputs/v/script.tts.txt`）、交 3 张真实锚点查证卡、整理不超过一页的 4 小节 `evidence/week1.md`（实际环境 / 失败与修复 / 自主修改 / AI 使用台账），并用 `.venv/bin/python "$MATERIALS/配套代码/grading/grade.py" --repo . --week 1` 本地自查。
 
-旧 `w3_demo.py` / `w3_homework.py` 是旧录屏资料，已补急停透传；新版主线使用本页的数据脚本和独立窗口，不再用批量任意坐标点击作基础作业。
+原容器桌面独立练习脚本 `lab_input.py` 保留在目录中供有兴趣的同学选做；正式原生桌面坐标与控件树实验统一在第 2 周容器沙箱内进行。

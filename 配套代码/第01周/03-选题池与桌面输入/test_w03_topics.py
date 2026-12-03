@@ -112,3 +112,63 @@ def test_lab_input_refuses_host_environment(tmp_path: Path) -> None:
     )
     assert res.returncode == 1
     assert "课程 Linux 容器" in res.stderr
+
+
+def test_publish_check_pass_tts_normalization_and_redline_block(tmp_path: Path) -> None:
+    publish_check = W03_DIR / "publish_check.py"
+    topic_md = tmp_path / "topic.md"
+    topic_md.write_text(
+        "# 超市挑酱油看哪两行\n\n- 选题 ID：T-P001\n- 栏目：食品日用新国标\n",
+        encoding="utf-8",
+    )
+    pass_receipt = tmp_path / "script_gate.json"
+    tts_out = tmp_path / "script.tts.txt"
+    r_pass = subprocess.run(
+        [
+            sys.executable,
+            str(publish_check),
+            "--topic",
+            str(topic_md),
+            "--mode",
+            "pass",
+            "--receipt",
+            str(pass_receipt),
+            "--tts-out",
+            str(tts_out),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r_pass.returncode == 0, r_pass.stderr
+    rec_pass = json.loads(pass_receipt.read_text(encoding="utf-8"))
+    assert rec_pass["status"] == "verified"
+    assert rec_pass["topic_id"] == "T-P001"
+    assert rec_pass["lint_hits"] == 0
+    tts_text = tts_out.read_text(encoding="utf-8")
+    assert "零点八克每百毫升" in tts_text
+    assert "推荐性国标一八一八六之二零二五版" in tts_text
+
+    block_receipt = tmp_path / "redline_block.json"
+    blocked_tts = tmp_path / "blocked.tts.txt"
+    r_block = subprocess.run(
+        [
+            sys.executable,
+            str(publish_check),
+            "--topic",
+            str(topic_md),
+            "--mode",
+            "redline",
+            "--receipt",
+            str(block_receipt),
+            "--tts-out",
+            str(blocked_tts),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r_block.returncode == 2
+    assert not blocked_tts.exists()
+    rec_block = json.loads(block_receipt.read_text(encoding="utf-8"))
+    assert rec_block["status"] == "blocked"
+    assert rec_block["topic_id"] == "T-P001"
+    assert len(rec_block["blocked_reasons"]) >= 3

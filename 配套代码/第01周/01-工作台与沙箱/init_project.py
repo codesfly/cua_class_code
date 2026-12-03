@@ -10,7 +10,7 @@ import shutil
 MODULES: list[tuple[str, str, list[str]]] = [
     ("01-工作台与沙箱", "W01", ["check_env.py", "task.example.md", "show_cursor.py", "python_basics.py", "w1_cheatsheet.md"]),
     ("02-作品数据筛选", "W02", ["works.py", "works.example.json", "works.second.json", "works.bad.json", "w2_cheatsheet.md"]),
-    ("03-选题池与桌面输入", "W03", ["topics.py", "candidates.csv", "inbox.bad.csv", "inbox.conflict.csv", "lab_input.py", "requirements.txt", "w3_cheatsheet.md"]),
+    ("03-选题池与桌面输入", "W03", ["topics.py", "publish_check.py", "candidates.csv", "inbox.bad.csv", "inbox.conflict.csv", "lab_input.py", "requirements.txt", "w3_cheatsheet.md"]),
 ]
 
 

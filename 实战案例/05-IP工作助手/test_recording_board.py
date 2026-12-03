@@ -370,6 +370,31 @@ class RecordingBoardTests(unittest.TestCase):
             )
         self.assertIn("HEIC", str(ctx.exception))
 
+    def test_16_9_audit_json_receipt_and_s_key_support(self):
+        out_html = self.repo / "outputs/demo-16-9.html"
+        audit_json = self.repo / "outputs/audit-16-9.json"
+        res = subprocess.run(
+            [
+                sys.executable,
+                str(self.script_cli),
+                "--demo",
+                "--ratio",
+                "16:9",
+                "--output",
+                str(out_html),
+                "--audit-json",
+                str(audit_json),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        audit = json.loads(audit_json.read_text(encoding="utf-8"))
+        self.assertEqual(audit["status"], "verified")
+        self.assertEqual(audit["safe_zone"]["canvas"], "1920x1080")
+        self.assertEqual(audit["safe_zone"]["subtitle_band"], [876, 940])
+        self.assertIn('e.key === "s"', out_html.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

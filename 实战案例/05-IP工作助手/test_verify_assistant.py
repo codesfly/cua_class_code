@@ -134,6 +134,15 @@ class VerifyAssistantTests(unittest.TestCase):
             self.assertIsInstance(h2, int)
             self.assertLessEqual(evidence_card.hamming_distance(h1, h2), 4)
 
+    def test_daily_goods_gb_and_qb_standards_in_whitelist(self):
+        import evidence_card
+
+        listed = evidence_card.load_whitelist()
+        self.assertEqual(evidence_card.normalize("qb/t 1224—2012"), "QB/T 1224-2012")
+        self.assertTrue(evidence_card.is_listed("QB/T 1224", listed))
+        self.assertTrue(evidence_card.is_listed("GB/T 20808-2022", listed))
+        self.assertFalse(evidence_card.is_listed("QB/T 99999-2025", listed))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -33,7 +33,7 @@ cp -R "$MATERIALS/实战案例/05-IP工作助手" lessons/ip_assistant
 | project.py | 数据交接、工作流、模型协议、Agent、SQLite 审批与迁移 |
 | graph_review.py | W11 LangGraph + SQLite 的跨进程审批 |
 | creator_draft_box.py | W11+ 半自动创作者草稿箱桥接：合规红线门禁 + SQLite 审批校验 + 仅存草稿不点发布 |
-| recording_board.py | W1 第 09 节：把查证卡 + 去 AI 味口播稿转为 4 幕抖音录屏画板 HTML（含安全区与同步提词器） |
+| recording_board.py | W1 第 07 节：把查证卡 + 零 AI 味口播稿转为 16:9 横屏精选（兼容 9:16）动态画板、S 键提词器与安全区审计回执 |
 | Dockerfile | W13 无界面任务的最小部署，桌面执行器另运行 |
 | evaluate.py | W15 固定流程与回放策略的同任务评测，不是云模型成绩 |
 | verify_assistant.py | 线 B 查证助手：检索标准 → 定位条款 → 截图 → 对照配料表 → 组装查证卡 |
@@ -171,13 +171,13 @@ W8 的故障演示需在尚未完成 workflow 的运行目录进行；已完成�
 
 > **边界**：这些护栏写在你自己的仓库里，防的是程序误发、批而不读、AI 编造标准号，**防不住你本人蓄意改代码**。它不是合规保障，合规责任在点下「发布」的人。
 
-需要把每周查证卡直接拿来录制**抖音短视频录屏口播**时，可运行 `recording_board.py` 生成 4 幕交互画板（自带合规词/白名单拦截、`9:16` 竖屏抖音安全区与 `R/P/C` 同步滚词提词器，对应 第 1 周第 09 节）：
+需要把每周查证卡直接拿来制作**抖音横屏精选动态画板**时，可运行 `recording_board.py` 生成 4 幕交互画板（自带合规词/白名单拦截、`16:9` 横屏精选与 `9:16` 安全区自检、`S` 键单键推进与 `P/C/G` 提词器，对应 第 1 周第 07 节）：
 
 ```bash
-# 1) 零账号新手先体验内置 T-P001 酱油国标示范画板（按 P 弹副屏提词器，按 C 纯净录屏）
-.venv/bin/python lessons/ip_assistant/recording_board.py --demo --ratio 9:16 --output outputs/demo-board.html
-# 2) 用本人查证卡 + 口播定稿生成真实录屏画板（仅放行 GB / SPEC 卡，拦截 BIZ 卡与医疗红线词）
-.venv/bin/python lessons/ip_assistant/recording_board.py --card content/week1-cards.csv --card-id K1-1 --script notes/script-k1.txt --ratio 9:16 --output outputs/k1-1-board.html
+# 1) 零账号新手先体验内置 T-P001 酱油国标 16:9 横屏画板与安全区自检回执
+.venv/bin/python lessons/ip_assistant/recording_board.py --demo --ratio 16:9 --output outputs/demo-board-16-9.html --audit-json outputs/demo-audit.json
+# 2) 用本人查证卡 + 口播定稿生成真实画板（支持 GB / QB / SPEC 卡，拦截 BIZ 卡与医疗红线词）
+.venv/bin/python lessons/ip_assistant/recording_board.py --card content/week1-cards.csv --card-id K1-1 --script notes/script-k1.txt --ratio 16:9 --output outputs/k1-1-board-16-9.html --audit-json outputs/k1-1-audit.json
 ```
 
 ## W12–W15 混合定位、部署、可靠性和评测

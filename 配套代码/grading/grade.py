@@ -495,16 +495,57 @@ class Grader:
             code, _, _ = self.run(["python", topics, "add", str(pool), "variant/w1/inbox.bad.csv"])
             ok = code == 1 and pool.read_bytes() == before
             self.add("w1.bad_date", "PASS" if ok else "FAIL", "" if ok else "坏日期导入应退出 1 且候选池字节不变")
-        # 真实桌面回执（容器 GUI 无法复跑，核对绑定 + 现场抽查）
-        auto = self.read_json("evidence/artifacts/week1/auto.json")
-        stop = self.read_json("evidence/artifacts/week1/stop.json")
+        # 口播双闸质检、红线拦截与 TTS 读音转写回执（离线真实复跑核验）
+        pub_script = "lessons/W03/publish_check.py"
+        pub_path = self.safe_path(pub_script)
         pick = w["pick_topic"]
-        if auto is None or stop is None:
-            self.add("w1.desktop", "MISSING", "缺少 evidence/artifacts/week1/auto.json 或 stop.json")
+        if not pub_path or not pub_path.is_file():
+            self.add("w1.script_gate", "MISSING", f"缺少 {pub_script}")
         else:
-            ok = (auto.get("mode") == "auto" and auto.get("status") == "verified" and auto.get("expected") == pick == auto.get("actual")
-                  and stop.get("mode") == "stop" and stop.get("status") == "stopped" and stop.get("expected") == pick and stop.get("actual") == "")
-            self.add("w1.desktop", "PASS" if ok else "FAIL", f"回执须绑定个人题面 {pick}；现场验收会抽查重跑")
+            ref_pass = s / "script_gate.json"
+            ref_block = s / "redline_block.json"
+            ref_tts = s / "script.tts.txt"
+            topic_input = "outputs/v/topic.md"
+            if not self.safe_path(topic_input) or not self.safe_path(topic_input).is_file():
+                self.add("w1.script_gate", "MISSING", "缺少 outputs/v/topic.md，无法复跑口播双闸")
+            else:
+                c_pass, _, e_pass = self.run(
+                    ["python", pub_script, "--topic", topic_input, "--mode", "pass",
+                     "--receipt", str(ref_pass), "--tts-out", str(ref_tts)]
+                )
+                c_blk, _, e_blk = self.run(
+                    ["python", pub_script, "--topic", topic_input, "--mode", "redline",
+                     "--receipt", str(ref_block)]
+                )
+                got_pass = json.loads(ref_pass.read_text(encoding="utf-8")) if ref_pass.is_file() else None
+                got_blk = json.loads(ref_block.read_text(encoding="utf-8")) if ref_block.is_file() else None
+                tts_ok = ref_tts.is_file() and "克每百毫升" in ref_tts.read_text(encoding="utf-8")
+                if c_pass != 0 or c_blk != 2 or not got_pass or not got_blk or not tts_ok:
+                    self.add(
+                        "w1.script_gate",
+                        "FAIL",
+                        f"publish_check.py 复跑未达预期（pass={c_pass}, redline={c_blk}）：{(e_pass or e_blk).strip()[:120]}",
+                    )
+                else:
+                    mine_pass = self.read_json("evidence/artifacts/week1/script_gate.json")
+                    mine_blk = self.read_json("evidence/artifacts/week1/redline_block.json")
+                    mine_tts = self.safe_path("outputs/v/script.tts.txt")
+                    if mine_pass is None or mine_blk is None or not mine_tts or not mine_tts.is_file():
+                        self.add(
+                            "w1.script_gate",
+                            "MISSING",
+                            "缺少 evidence/artifacts/week1/script_gate.json、redline_block.json 或 outputs/v/script.tts.txt",
+                        )
+                    elif (
+                        mine_pass != got_pass
+                        or mine_blk != got_blk
+                        or mine_tts.read_text(encoding="utf-8") != ref_tts.read_text(encoding="utf-8")
+                    ):
+                        self.add("w1.script_gate", "MISMATCH", "已提交口播门禁回执或 TTS 转写文本与重跑不一致")
+                    elif mine_pass.get("topic_id") != pick or mine_blk.get("topic_id") != pick:
+                        self.add("w1.script_gate", "FAIL", f"回执须绑定个人题面 {pick}")
+                    else:
+                        self.add("w1.script_gate", "PASS")
 
     # ---------- 第 2 周 ----------
     def week2(self):
