@@ -163,7 +163,7 @@
     };
 
     function clamp01(v) { return Math.max(0, Math.min(1, v)); }
-    // 高质感物理落定曲线（快起慢收，模拟 cubic-bezier(0.16, 1, 0.3, 1)，且从 scale(0.94) 起步拒绝 scale(0) 奇点炸出）
+    // 快起慢收落定曲线（接近 cubic-bezier(0.16, 1, 0.3, 1)，从 scale(0.94) 过渡到 1，不从 scale(0) 开始放大）
     function easeInPow4(p) { return p * p * p * p; }
     function easeOutQuint(p) { const u = 1 - p; return 1 - u * u * u * u * u; }
 

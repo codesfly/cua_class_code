@@ -59,7 +59,7 @@ cd "$HOME/cua-camp"
   --workers 4
 ```
 
-### 通道 B：Google Colab 多核 CPU 云端渲染与立即关机（适合 2K 高清或 3 分钟以上长片）
+### 通道 B：Google Colab 多核 CPU 云端渲染与立即关机（适合 2K 高清或 3 分钟以上较长视频）
 先在本地用 `--scale 0.667` 快速跑一版 `720p` 确认音画节奏无误后，不用笔记本硬跑几千帧高清渲染（网页 + `libx264` 吃多核 CPU 与内存，无需昂贵 GPU，开 `--high-mem` 8 核 CPU 实例最划算）：
 1. **打最小运行包**：仅把 `stage.html`、本地 `assets/`、`timeline.json`、`audio_master_full.m4a` 与 `deterministic_render.py` 打进 `bundle.zip` 上传（不塞 `.venv` 或原始大 `.wav`）；
 2. **安装 Linux 开源中文字体**：在 Colab 执行 `apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra ffmpeg && fc-cache -f` 后运行 `deterministic_render.py --workers 6`；

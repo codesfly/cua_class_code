@@ -2,8 +2,8 @@
 """CUAIP 内容工作流 Skill 包跨端安装器、网页端指令导出器与独立 ZIP 打包脚本。
 
 支持四类能力：
-1. `--init-profile <dir>`：生成个人账号底座 `account-profile.md` 与 `experience-pool.md`（防覆盖）；
-2. 个人底座防同质化门禁：正式安装前自动扫描 `[待填写` 占位符，未填写本人语感与赛道边界前主动拦停（退出码 2），
+  1. `--init-profile <dir>`：生成个人账号配置文件 `account-profile.md` 与 `experience-pool.md`（已存在时不覆盖）；
+2. 占位项检查：正式安装前扫描 `[待填写` 占位符，未填写本人语感样本与方向边界前先停下提醒（退出码 2），
    除非显式传入 `--demo-profile` 仅作课堂体验；
 3. `--targets claude,codex,gemini,cursor,web`（或 `all`）与 `--tier core|video|all`：
    同时兼容本地四大 AI 编程工作台（Claude Code / Codex / Gemini CLI & Antigravity / Cursor `.mdc`）
@@ -82,7 +82,7 @@ def init_profile_dir(profile_dir: Path) -> int:
     shutil.copy2(tpl_root / "account-profile.template.md", account_dst)
     shutil.copy2(tpl_root / "experience-pool.template.md", exp_dst)
     shutil.copy2(tpl_root / "style-presets.md", profile_dir / "style-presets.md")
-    print(f"[ok] 已创建个人账号底座目录：{profile_dir}")
+    print(f"[ok] 已创建个人账号配置目录：{profile_dir}")
     print(f"  1) 请先编辑 {account_dst}（替换所有 `[待填写` 占位项并贴入 3 段本人说话原话）")
     print(f"  2) 请按实拍或业务经历更新 {exp_dst}（暂无实拍可删掉示例行留空表头）")
     return 0
@@ -92,7 +92,7 @@ def resolve_and_validate_profile(
     profile_dir: Path | None,
     use_demo: bool,
 ) -> tuple[Path, Path]:
-    """核验个人底座已去占位符，返回 (account_profile_path, experience_pool_path)。"""
+    """检查个人账号配置文件已替换占位符，返回 (account_profile_path, experience_pool_path)。"""
     if use_demo:
         ex_dir = SKILLS_ROOT / "00-account-profile" / "examples"
         return (
@@ -101,7 +101,7 @@ def resolve_and_validate_profile(
         )
 
     if profile_dir is None:
-        raise ValueError("未指定 `--profile-dir`；请先用 `--init-profile` 创建并填写个人底座（或加 `--demo-profile` 体验）。")
+        raise ValueError("未指定 `--profile-dir`；请先用 `--init-profile` 创建并填写个人配置目录（或加 `--demo-profile` 体验）。")
 
     acc = profile_dir / "account-profile.md"
     exp = profile_dir / "experience-pool.md"
@@ -213,7 +213,7 @@ def export_cursor_rules(skill_dirs: list[Path], project_dir: Path, acc_path: Pat
             "globs:\n"
             "alwaysApply: false\n"
             "---\n\n"
-            "> 账号底座位置：执行前请先读取当前工作区 `my-account-profile/account-profile.md` 与 `my-account-profile/experience-pool.md`。\n\n"
+            "> 个人账号配置位置：执行前请先读取当前工作区 `my-account-profile/account-profile.md` 与 `my-account-profile/experience-pool.md`。\n\n"
             f"{combined_body}"
         )
         mdc_path.write_text(mdc_content, encoding="utf-8")
@@ -231,7 +231,7 @@ def export_web_projects(skill_dirs: list[Path], web_out: Path, acc_path: Path, e
     presets_src = SKILLS_ROOT / "00-account-profile" / "style-presets.md"
     presets_text = presets_src.read_text(encoding="utf-8-sig").strip() if presets_src.is_file() else ""
     base_doc.write_text(
-        "# 个人账号底座与工作流总说明（网页端 AI 知识库文件）\n\n"
+        "# 个人账号配置与工作流说明（网页端 AI 知识库文件）\n\n"
         "> **网页端用法（适用于 ChatGPT Projects / Claude Projects / Gemini Gems / Grok Workspaces）**：\n"
         "> 1. 将本文件固定上传至网页端 Project 的「知识库 / Project Knowledge」；\n"
         "> 2. 需要执行哪一步（选题、顺写、去 AI 味、封面标题包、预测复盘、视频分镜与特效），就把同目录对应编号的 `.md` 指令粘贴或拖入会话；\n"
@@ -296,9 +296,9 @@ def _parse_targets(raw: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--init-profile", type=Path, help="在指定目录初始化个人账号底座模板（已存在时不覆盖）")
-    parser.add_argument("--build-zip", type=Path, help="打包干净独立的 cuaip-skills-pack.zip 下载包并退出")
-    parser.add_argument("--profile-dir", type=Path, help="已填写完成的个人账号底座目录（含 account-profile.md）")
+    parser.add_argument("--init-profile", type=Path, help="在指定目录初始化个人账号配置模板（已存在时不覆盖）")
+    parser.add_argument("--build-zip", type=Path, help="打包独立的 cuaip-skills-pack.zip 下载包并退出")
+    parser.add_argument("--profile-dir", type=Path, help="已填写完成的个人账号配置目录（含 account-profile.md）")
     parser.add_argument("--demo-profile", action="store_true", help="使用内置 Track B 示范配置快速体验安装")
     parser.add_argument(
         "--targets",

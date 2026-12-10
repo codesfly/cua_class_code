@@ -3,7 +3,7 @@
 本仓库仅包含 **《CUA 6周实战训练营》** 的纯配套代码、贯穿实战项目与学员自查工具，目录结构与课内 `$MATERIALS` 环境变量保持一致：
 
 - [`配套代码/`](配套代码/README.md)：按 **第 01 周–第 06 周** 组织的分模块脚本、隔离沙箱配置、速查表、依赖清单与离线单测
-- [`配套代码/skills/`](配套代码/skills/README.md)：跨端通用 `5+4` 内容与代码化视频制作 AI 工作流 Skill 包（支持 Claude Code / Codex / Gemini CLI / Cursor / 纯网页端 Projects 与独立 `.zip` 打包）
+- [`配套代码/skills/`](配套代码/skills/README.md)：跨工具 `5+4` 内容写作与视频制作工作流 Skill 包（支持 Claude Code / Codex / Gemini CLI / Cursor / 网页端 Projects 与独立 `.zip` 打包）
 - [`实战案例/05-IP工作助手/`](实战案例/05-IP工作助手/README.md)：6 周贯穿项目（IP 工作助手、查证助手与录屏/草稿箱工具）
 - [`配套代码/grading/`](配套代码/grading/README.md)：个人题面生成器（`variant.py`）与每周本地复跑自查脚本（`grade.py`）
 

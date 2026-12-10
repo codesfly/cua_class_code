@@ -1,54 +1,54 @@
-# CUAIP 实战训练营 · 内容与代码化视频全链路工作流 Skill 包（5+4 跨工具通用版）
+# CUAIP 实战训练营 · 内容写作与视频制作工作流 Skill 包（5+4 跨工具版）
 
-本目录将我们日常实盘使用的**「内容策划写作 + 代码化视频导演与渲染」**全套本地工作流，脱敏重构成一套跨 AI 工具通用的模块化技能包。整套工具分成上下半场：
-- **上半场（`core/` 5 个内容 Skill）**：解决选题收敛、短视频口播与公域图文长文初稿顺写、保真去 AI 味、封面标题包装、以及发前盲预测哈希封存与 `T+3` 单变量复盘；
-- **下半场（`video/` 4 个视频制作 Skill + 确定性引擎）**：解决多场景 Vibe 视频美学、物理空间镜头语言与六大传播心理学编排（去 AI 廉价视觉、峰值速度匹配切、双通道编码与峰终速查卡）、真人出镜与实机录屏对齐包装（`stable-ts` 词级强制对齐、零遮挡毛玻璃悬浮 UI 卡、人像抠像背后高潮大字 `drop / rail / embed`）、本人复刻音色配音与广播级 `-16 LUFS` 智能闪避配乐母带、以及 `window.renderAt(t)` 确定性逐帧寻帧渲染与 Google Colab 云端高清出片。
+本目录整理了平时写稿和做视频用到的 **9 个本地 Skill 与 5 个 Python 辅助脚本**（已去掉个人账号信息，兼容命令行工具与网页端对话框）。按制作顺序分为两部分：
+- **内容写作与复盘（`core/` 5 个 Skill）**：从查证卡整理选题、写短视频口播稿与图文长文、在不改硬事实的前提下清理机器句式、准备封面短句与标题、记录发布前预测与满 3 天的数据复盘；
+- **视频分镜、包装、混音与代码渲染（`video/` 4 个 Skill + 本地脚本）**：多场景动态视频分镜与转场（视频字号排版、速度峰值切换与注意力节奏）、真人出镜与软件录屏包装（`stable-ts` 逐字时间对齐、不挡脸的毛玻璃悬浮提示卡、人物背后的抠像字幕 `drop / rail / embed`）、个人复刻音色配音与 `-16 LUFS` 背景乐自动压低混音、以及 `window.renderAt(t)` 按时间点截图渲染与 Google Colab 云端出片。
 
-> **详细设计拆解与自学教程**：请配套阅读课程选修专章《AI 内容与视频制作工作流实战：从选题、长文到代码出片每一步为什么这么做》。
-> **判分边界说明**：本技能包用于辅助你的真实账号日常创作与第 6 周主业效率迁移，**不参与也不替代**每周 `grade.py` 代码必做判分与阶段现场只读验收。
+> **配套教程**：每一步的设计原因与具体命令，请配合阅读课程选修章节《AI 内容与视频制作工作流：从选题、长文到代码渲染每一步为什么这么做》。
+> **判分说明**：本工具包用于辅助日常账号更新与第 6 周业务迁移练习，**不参与也不替代**每周 `grade.py` 自动判分与阶段现场只读验收。
 
 ---
 
-## 一、目录结构与全链路地图
+## 一、目录结构
 
 ```text
 配套代码/skills/
 ├── README.md                              # 本说明文档
-├── install_skills.py                      # 跨端安装器（支持 --tier core|video|all，兼容四端 CLI/IDE + 网页端 + ZIP 打包）
-├── 00-account-profile/                    # 【必做第一步】个人账号底座模板（未填写前安装器会主动拦停）
-│   ├── account-profile.template.md        # 赛道边界、禁用词、风格代号与本人 3 段说话/写作原话样本
-│   ├── experience-pool.template.md        # 真实核对/采购/业务踩坑经历台账（防 AI 虚构第一人称经历）
-│   ├── style-presets.md                   # 6 套跨赛道开箱即用视觉与动效风格预设库 + 参考图提取法
+├── install_skills.py                      # 安装脚本（支持 --tier core|video|all，兼容四端 CLI/IDE + 网页端 + ZIP 打包）
+├── 00-account-profile/                    # 【第一步】个人账号配置模板（未填写前安装脚本会提示停下）
+│   ├── account-profile.template.md        # 方向边界、禁用词、风格代号与本人 3 段说话原话样本
+│   ├── experience-pool.template.md        # 真实核对/采购/工作经历记录表（防 AI 编造第一人称经历）
+│   ├── style-presets.md                   # 6 套预设配色与转场快慢参数 + 参考截图提取方法
 │   └── examples/                          # Track B 食品与日用品标准核对填写示范
-├── core/                                  # 【上半场：内容策划、写作与复盘 5 个 Skill】
-│   ├── ip-topic-seed/                     # 1. 选题收敛、大众日常词入口评估（EW）与候选池防重
-│   ├── ip-script-craft/                   # 2. 口播 × 公域图文长文双模式顺写初稿与五道留存门禁修剪
+├── core/                                  # 【内容选题、写作与复盘 5 个 Skill】
+│   ├── ip-topic-seed/                     # 1. 选题整理、受众入口宽窄评估（EW）与候选池查重
+│   ├── ip-script-craft/                   # 2. 口播与图文长文双模式顺写初稿、五项清单后置修剪
 │   ├── ip-de-ai-lint/                     # 3. 信息守恒去 AI 味、段首连读检查与正字/配音双稿输出
-│   ├── ip-cover-pack/                     # 4. 封面七选一视觉概念、不抄标题短字与合规上架包
-│   └── ip-predict-retro/                  # 5. 发前五行盲预测 SHA-256 封存与 T+3 自然流量单变量复盘
-├── video/                                 # 【下半场：视频导演、特效、混音与代码渲染 4 个 Skill】
-│   ├── video-storyboard-motion/           # 6. 多场景 Vibe 视频美学、物理镜头匹配切与传播心理学分镜（消除 PPT 感）
-│   ├── video-talking-head-fx/             # 7. 真人出镜/实机录屏：去重粗剪、词级对齐、悬浮 UI 卡与人像抠像字幕
-│   ├── video-voice-audio-master/          # 8. 本人复刻配音、-16 LUFS 人声美化与 BGM 智能闪避唯一完整配乐母带
-│   └── video-code-render/                 # 9. window.renderAt(t) 确定性寻帧、关键帧 QA 与多进程/Colab 云端出片
-├── templates/                             # 最小可运行动态视频舞台样板（自带峰值横推转场与安全区标记）
+│   ├── ip-cover-pack/                     # 4. 7 种封面构图选择、不重复标题的短句与上架核对单
+│   └── ip-predict-retro/                  # 5. 发布前五行预测 SHA-256 保存与 T+3 自然流量单变量复盘
+├── video/                                 # 【视频分镜、包装、混音与代码渲染 4 个 Skill】
+│   ├── video-storyboard-motion/           # 6. 多场景动态视频分镜、视觉字号规范、镜头衔接与注意力节奏
+│   ├── video-talking-head-fx/             # 7. 真人出镜/软件录屏：连贯通读去重、逐字对齐、悬浮卡与抠像字幕
+│   ├── video-voice-audio-master/          # 8. 个人复刻配音、-16 LUFS 人声处理与背景乐自动压低完整配乐音轨
+│   └── video-code-render/                 # 9. window.renderAt(t) 按时间点截图、关键帧抽检与本机/Colab 渲染
+├── templates/                             # 最小可运行动态视频舞台样板（含横推切换与安全区标记）
 │   ├── minimal-video-stage.html
 │   └── minimal-timeline.json
-└── tools/                                 # 配套 5 个本地确定性 Python 校验与渲染脚本
-    ├── prediction_lock.py                 # 盲预测 SHA-256 指纹封存与防事后篡改核验
-    ├── volc_tts_client.py                 # 本人复刻音色（S_）PCM 零漂移合成与停顿紧缩客户端
-    ├── audio_master_mix.py                # 广播级人声均衡压缩 + Sidechain Ducking 闪避混音母带生成
-    ├── stage_geometry_audit.py            # 16:9 / 9:16 动态画板 DOM 边界与零碰撞几何审计
-    └── deterministic_render.py            # 确定性契约检查、关键帧快照抽检与多协程 BT.709 视频封装引擎
+└── tools/                                 # 配套 5 个本地 Python 校验与渲染脚本
+    ├── prediction_lock.py                 # 预测段 SHA-256 校验码保存与防改动核对
+    ├── volc_tts_client.py                 # 个人复刻音色（S_）原生 PCM 合成与长停顿裁剪客户端
+    ├── audio_master_mix.py                # 人声滤波压缩 + Sidechain Ducking 背景乐自动压低混音
+    ├── stage_geometry_audit.py            # 16:9 / 9:16 动态画板 DOM 边界与重叠检查
+    └── deterministic_render.py            # 页面确定性检查、关键帧快照抽检与多进程 BT.709 视频合成
 ```
 
 ---
 
-## 二、3 分钟快速安装（同时支持本地四大工具与纯网页端 AI）
+## 二、快速安装（支持本地开发工具与网页端对话框）
 
-假设你的配套代码目录为 `$MATERIALS`（例如 `$HOME/cua_class_code`），个人练习仓库为 `$HOME/cua-camp`：
+假设配套代码目录为 `$MATERIALS`（例如 `$HOME/cua_class_code`），个人练习仓库为 `$HOME/cua-camp`：
 
-### 第一步：初始化并填写个人底座（防同质化门禁）
+### 第一步：初始化并填写个人账号配置
 
 ```bash
 cd "$HOME/cua-camp"
