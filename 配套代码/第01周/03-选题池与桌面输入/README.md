@@ -1,4 +1,4 @@
-# W3 · 选题池防重、口播双闸与 TTS 读音转写
+# W3 · 选题池防重、口播稿检查与 TTS 读音转写
 
 > 对应 6 周课第 1 周（05–06 节），主线作业见 第 1 周综合作业。沿用 [W2](../02-作品数据筛选/README.md) 的 `outputs/selected.json`，在 W1 建立的学员仓库运行。
 
@@ -38,9 +38,9 @@ cmp outputs/candidates.before.csv outputs/candidates.csv
 
 在 `pick` 生成的 Markdown 中增加一行 `- 下步核对：标题与来源是否一致`，保持原来的 ID 和来源字段。另存为 `outputs/topic.review.md`，用 `diff outputs/topic.md outputs/topic.review.md` 检查只多了预期内容。`diff` 有差异时退出码 1 是正常结果。不要通过改原 ID 绕过重复校验。
 
-## 4. 口播双闸质检、红线拦截与 TTS 读音转写（第 06 节必做）
+## 4. 口播稿合规与句式检查及 TTS 读音转写（第 06 节必做）
 
-在学员仓库根目录运行 `publish_check.py`，对导出的 `outputs/topic.md` 执行合规红线（涉医词、极限词、站外导流词）、去 AI 词表、结构闸与入口标题 `≤30` 字检查，并自动把 `0.80 g/100mL`、`GB/T 18186-2025` 等斜杠与编号转写成 TTS 不会误读的中文读法：
+在学员仓库根目录运行 `publish_check.py`，对导出的 `outputs/topic.md` 执行合规红线（涉医词、极限词、站外导流词）、去 AI 词表、句式结构与入口标题 `≤30` 字检查，并自动把 `0.80 g/100mL`、`GB/T 18186-2025` 等斜杠与编号转写成 TTS 不会误读的中文读法：
 
 ```bash
 cd "$HOME/cua-camp"

@@ -5,7 +5,7 @@
   ① 列「待确认清单」：把所有不确定点攒起来
   ② 走「一个澄清回合」：**攒够一次问清**（不是每个不确定都打断一次）
   ③ 中途冒新信息（渐进）：影响当前任务才再问一次
-  ④ 无人值守（EOF）：fail-closed 安全停止并返回非零退出码，绝不盲猜继续
+  ④ 无人值守（EOF）：fail-closed 安全停止并返回非零退出码，不盲猜继续
 
 跑法（interrupt 版，接 W11 的中断点；依赖见同目录 requirements.txt）：
   printf "1\\n销量\\n柱状\\ny\\n" | python ambiguity.py --demo   # 非交互演示
@@ -51,7 +51,7 @@ def clarify_node(state: TaskState) -> dict:
 
 
 def work_node(state: TaskState) -> dict:
-    """干活干到一半，本地冒出一张新表（渐进补充信息）——影响任务才再问。"""
+    """任务执行到一半，本地出现一张新表（渐进补充信息）：影响任务才再次询问。"""
     if state.get("new_table") and "并入" not in state.get("answers", {}):
         keep = interrupt({"新表": state["new_table"], "ask": "刚出现的新表要并进当前分析吗？"})
         merged = "（含新表）" if keep else "（不含新表）"

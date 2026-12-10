@@ -1,8 +1,8 @@
-# 桌面受限运行底座参考配置（W13 扩展线：webtop 生产化收紧版）
+# 桌面受限运行容器参考配置（W13 扩展线：webtop 生产化收紧版）
 #
 # 说明：
 #   1. 6 周主线无界面数据部署请优先使用 实战案例/05-IP工作助手/Dockerfile（cua-ip-data:local）。
-#   2. 本 compose 用于需要图形桌面（X11/Playwright/PyAutoGUI）的扩展运行底座。
+#   2. 本 compose 用于需要图形桌面（X11/Playwright/PyAutoGUI）的扩展运行环境。
 #   3. 上线前请通过 `docker image inspect` 获取实际镜像 digest 并写入 .env：
 #        WEBTOP_IMAGE=lscr.io/linuxserver/webtop@sha256:<实际摘要>
 #      所有密钥仅通过 env_file（不入 Git）注入，会话与产物落具名卷。

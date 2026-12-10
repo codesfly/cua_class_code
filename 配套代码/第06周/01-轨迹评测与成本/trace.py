@@ -4,7 +4,7 @@ runs.log 一行文字 → 每步一条结构化记录（JSONL），能回放。
 「一份轨迹三用」：回放 debug / 换模型评测 / 沉淀经验——设计字段时想着这三个用途。
 
 红线：
-  1. 落盘前自动脱敏：API Key、Bearer Token、Cookie、密码字段与手机号一律替换为占位符；
+  1. 写入文件前自动脱敏：API Key、Bearer Token、Cookie、密码字段与手机号一律替换为占位符；
   2. run_id 严格白名单校验，防止路径穿越；
   3. 截图存路径不存 base64；输出目录通过 --trace-dir 指定（默认临时目录，不污染家目录或仓库）。
 
@@ -37,7 +37,7 @@ _REDACTION_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
 
 
 def redact_text(value: str | None) -> str | None:
-    """脱敏密钥、Bearer Token、Cookie 与中国大陆手机号，避免敏感信息落盘。"""
+    """脱敏密钥、Bearer Token、Cookie 与中国大陆手机号，避免敏感信息写入日志文件。"""
     if value is None:
         return None
     cleaned = str(value)

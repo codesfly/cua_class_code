@@ -43,7 +43,7 @@ def test_case_docs_cleaners_atomic_state_and_inbox_isolation(tmp_path):
     assert docs_mod.clean_date("2026-01-05") == "2026-01-05"
     assert docs_mod.clean_date("2025-12-31") < docs_mod.clean_date("2026-01-05")
 
-    # 原子落盘且不残留临时文件
+    # 原子写入文件且不残留临时文件
     state_file = tmp_path / "state.json"
     docs_mod.save_state({"k": {"key": "1", "via": "直读", "rows": []}}, state_file)
     assert docs_mod.load_state(state_file)["k"]["via"] == "直读"

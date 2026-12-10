@@ -6,4 +6,4 @@
 |---|---|---|
 | 01 | [01-访问异常与风控选修](01-访问异常与风控选修/README.md) | `network_lab.py` 六类访问状态对照与反检测选修参考 |
 | 02 | [02-跨应用桥接](02-跨应用桥接/README.md) | 桌面回执绑定 `run_id` 桥接、断点续跑与 `w8_hybrid_desktop_to_web.py` |
-| 03 | [03-工具协议与循环骨架](03-工具协议与循环骨架/README.md) | 工具 schema 校验、白名单拦截与 `w9_loop_skeleton.py` 最小闭环 |
+| 03 | [03-工具协议与循环骨架](03-工具协议与循环骨架/README.md) | 工具 schema 校验、白名单拦截与 `w9_loop_skeleton.py` 最小循环 |

@@ -4,14 +4,14 @@
 
 | 要点 | compose 写法 | 为什么 |
 |---|---|---|
-| **数据卷持久化** | `cua-sessions:/config/.cua-sessions` 等具名卷 | **容器可以随时删，数据不能随容器删**——会话/简报落卷里 |
+| **数据卷持久化** | `cua-sessions:/config/.cua-sessions` 等具名卷 | **容器可以随时删，数据不能随容器删**（会话与简报存入数据卷） |
 | **资源限制** | `deploy.resources.limits: {cpus: "2.0", memory: 4g}` | 别让 Agent 跑飞吃垮宿主机 |
 | **强制 X11** | `PIXELFLUX_WAYLAND=false` | W1 老朋友：Selkies 默认 Wayland，pyautogui 打不动 |
 | **cron 预留** | `./crontab:/etc/cron.d/cua-assistant:ro` 挂载点 | 定时只读调度，叠加 `flock` 与 `timeout` |
 
 补充细节（实测校准）：
 
-- webtop 里 **桌面用户 abc 家目录=/config**——所有运行态配置、`.venv` 与会话统一落具名卷（如 `/config/.cua-sessions`），删除重建容器后状态仍在。
+- webtop 里 **桌面用户 abc 家目录=/config**：所有运行态配置、`.venv` 与会话统一存入具名卷（如 `/config/.cua-sessions`），删除重建容器后状态仍在。
 - 会话卷是持久化，但**会话文件仍不进 Git**（在卷里、不在仓库）；`.env` 走环境变量。
 - 镜像下载按 W1 的可验证顺序排障；Python 依赖装进虚拟环境，镜像和离线包都核摘要。
 - `shm_size: "1gb"`：浏览器要够共享内存，太小 Playwright 页面会崩。
@@ -58,7 +58,7 @@ Windows 桌面自动化没有 Wayland 坑，但有 W4 讲过的 DPI 缩放和 UA
 | 要快速起完整桌面 Agent、能接受托管 | 全桌面云（Scrapybara 类，**用前验活**） |
 | 团队产品化、要弹性伸缩 | 厂商托管 / 浏览器云 |
 
-云服务变动快——引用前实测可用性；别把「上云」等同「更高级」，小规模 / 教学自建常更合适。
+云服务变动快，引用前请实测可用性；别把「上云」等同于「更优方案」，小规模或教学自建通常更直接。
 
 ## 五、常见坑
 
@@ -66,4 +66,4 @@ Windows 桌面自动化没有 Wayland 坑，但有 W4 讲过的 DPI 缩放和 UA
 - 数据写在容器层没进卷 → 删容器全没；先 `ls` 确认写的路径在挂载点下。
 - 调度脚本越写越厚 → 起停/装依赖/看日志/跑一轮，够了；一个容器一个人用，别上 Kubernetes。
 - Windows Sandbox 里装的库关掉就没 → 要持久用 Hyper-V。
-- `deploy.resources.limits` 生效前提是 docker compose v2——`docker compose version` 确认。
+- `deploy.resources.limits` 生效前提是 docker compose v2（用 `docker compose version` 确认）。

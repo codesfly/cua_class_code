@@ -1,11 +1,11 @@
-# 桌面扩展底座定时任务模板（只读挂载到容器 /etc/cron.d/cua-assistant:ro）
+# 桌面扩展容器定时任务模板（只读挂载到容器 /etc/cron.d/cua-assistant:ro）
 # 第 5 周受限部署：默认注释预留，仅在目标环境实测防重叠锁与超时后启用。
 #
 # 四条无人值守硬边界：
 #   ① compose 已配置 DOCKER_MODS=linuxserver/mods:universal-cron；
 #   ② 显式使用非 root 用户 abc（PUID=1000）与独立虚拟环境 /config/cua-venv/bin/python，不以 root 跑任务；
 #   ③ 叠加 flock -n /tmp/cua-assistant.lock 防止上一轮未结束时并发撞车，叠加 timeout 1800 防止无限挂起；
-#   ④ 绝不加 --yes（无人值守走 fail-closed，高危/外向动作一律跳过或停住）。
+#   ④ 不要加 --yes（无人值守走 fail-closed，高危/外向动作一律跳过或停住）。
 #
 # PATH=/config/cua-venv/bin:/usr/local/bin:/usr/bin:/bin
 # 0 8 * * * abc flock -n /tmp/cua-assistant.lock timeout 1800 /config/cua-venv/bin/python /cua-camp/assistant/scripts/run_once.py >> /config/briefings/cron.log 2>&1

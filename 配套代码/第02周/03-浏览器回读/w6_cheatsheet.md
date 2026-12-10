@@ -40,7 +40,7 @@ ctx.storage_state(path=os.path.expanduser(str(state_path)))
 ctx = browser.new_context(storage_state=os.path.expanduser(str(state_path)))
 ```
 
-> 会话文件 = 登录凭证，**绝不进 Git**；`.env` 与 `.playwright/` 均由 `.gitignore` 挡在仓库外。
+> 会话文件 = 登录凭证，**不要提交进 Git**；`.env` 与 `.playwright/` 均由 `.gitignore` 挡在仓库外。
 
 ## Browser-use（AI 增强，版本快、以官方文档为准）
 

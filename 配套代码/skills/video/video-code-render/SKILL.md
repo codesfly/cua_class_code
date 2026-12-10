@@ -7,7 +7,7 @@ description: 当用户已准备好动态视频 HTML 舞台（支持 window.rende
 
 用网页技术（HTML / CSS / Canvas / SVG / GSAP）做视频，如果直接拿录屏软件去录浏览器实时播放，机器一卡就会掉帧、定时器会漂移、音画经常错开。代码化出片的核心做法只有一条：**让页面脱离真实流逝的挂钟时间，变成一个纯数学时间函数 `window.renderAt(t)`**。渲染器想要第 `135` 帧，就告诉页面“把画面定格在 `t = 4.500` 秒”，截完图再走下一帧，不管电脑快慢，渲出来的每一帧时间位置都准确对齐、不会掉帧。
 
-## 1. 确定性视频舞台的四条硬契约（写 `stage.html` 必守）
+## 1. 视频舞台 HTML 的 4 项基本要求（编写 `stage.html` 时核对）
 
 编写或检查动态视频舞台（可参考技能包自带的最小可运行样板 `templates/minimal-video-stage.html`）时，必须满足：
 1. **暴露全局寻帧入口 `window.renderAt(t_sec)`**（或 HyperFrames 暂停时间轴 `window.__timelines`）：传入任意秒数 `t_sec`，页面立即同步计算出当前哪一幕在场、卡片位移缩放停在哪个精确插值、哪一句单行字幕亮起，并把 `window.__stageReady = true` 置位；
@@ -18,11 +18,11 @@ description: 当用户已准备好动态视频 HTML 舞台（支持 window.rende
    - CSS 过渡明确指定具体属性，不使用 `transition: all`。
 4. **`#root` 不透明底色 + 首帧零空等**：`t = 0.00s` 首帧直接呈现完整可读主画面（非内容片头帧 `<= 0.5s`），末句结束后隔 `0.22–0.25s` 顺接落款签名。
 
-## 2. 渲染前两道快速质检门禁（不通过不跑全片渲染）
+## 2. 渲染前两步快速检查（确认无误再跑全片渲染）
 
-一条 2 分钟 `30fps` 视频共有 `3,600` 帧。在花时间跑全量帧之前，先花 5 秒过完两道门禁：
+一条 2 分钟 `30fps` 视频共有 `3,600` 帧。在花时间跑全量帧之前，先花 5 秒完成两步检查：
 
-### 门禁一：全步骤 DOM 安全区与零碰撞几何审计
+### 检查一：全步骤 DOM 安全区与零碰撞几何检查
 ```bash
 MATERIALS="${MATERIALS:-$HOME/cua_class_code}"
 cd "$HOME/cua-camp"
@@ -35,7 +35,7 @@ cd "$HOME/cua-camp"
 ```
 核验所有 `[data-audit]` 节点守住 `1920×1080` 安全框（`top >= 90, left >= 150, right <= 1690, bottom <= 860`，底部署名条 `y: 876–940`），零文字裁切溢出、零卡片重叠碰撞（退出码 `0` 才放行）。
 
-### 门禁二：关键帧快照抽检（`--qa-only` 3 秒看遍全片每幕与转场）
+### 检查二：关键帧快照抽检（`--qa-only` 3 秒查看每幕与转场）
 ```bash
 .venv/bin/python "$MATERIALS/配套代码/skills/tools/deterministic_render.py" \
   --html outputs/video/stage.html \

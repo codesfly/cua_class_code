@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""发前盲预测 SHA-256 指纹封存与事后防篡改核验工具（跨 AI 编程工具通用）。
+"""发布前预测 SHA-256 指纹保存与事后防篡改核验工具（跨 AI 编程工具通用）。
 
 设计目的：
 - 替代依赖单一编辑器私有 Hook 的锁文件机制，让 Claude Code、Codex、Gemini CLI、Cursor
@@ -136,7 +136,7 @@ def cmd_verify(target: Path) -> int:
     locks = _load_locks(store)
     key = target.name
     if key not in locks:
-        sys.stderr.write(f"[停] 未找到 {key} 的发前封存记录（{store}），不能当作有效盲测样本。\n")
+        sys.stderr.write(f"[停] 未找到 {key} 的发前封存记录（{store}），不能当作有效的发前预测样本。\n")
         return 2
 
     try:

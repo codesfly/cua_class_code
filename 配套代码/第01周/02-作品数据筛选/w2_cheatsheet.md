@@ -48,7 +48,7 @@ while step < 3:
 
 - `and`（两边都成立）、`or`（任一成立）、`not`（取反）。
 
-## 4. 函数 `def`（豆浆机：入口参数 → 内部处理 → `return` 交出结果）
+## 4. 函数 `def`（接收参数 → 内部处理 → `return` 返回结果）
 
 ```python
 def select_works(records, threshold=1000):
@@ -59,7 +59,7 @@ def select_works(records, threshold=1000):
     return selected           # 必须与 for 对齐在循环外；只 print 不 return 下游拿到 None
 ```
 
-## 5. 类 `class`、对象与点号 `.` 调用（读懂真实代码的关键一跃）
+## 5. 类 `class`、对象与点号 `.` 调用（封装数据与操作方法）
 
 ```python
 class WorkCard:               # 类 = 模具图纸（类名习惯首字母大写）

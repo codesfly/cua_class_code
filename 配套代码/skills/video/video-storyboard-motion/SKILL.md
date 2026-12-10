@@ -17,12 +17,12 @@ description: 当用户需要把定稿脚本转化为多场景动态视频分镜�
    - 整条片子选定 **1 个常规推进方向**（默认：**向左横推 `-X`**，代表时间与叙事自然往前走）；普通幕与幕切换统一顺着主方向走，严禁上一刀向左滑、下一刀突然向右滑来回打乒乓。
    - 其他运动方向留给特定叙事时刻，每次动用都必须有明确含义：
      - **Z 轴向前穿镜深潜（Zoom-Through / Feature Dive，画面持续放大）**：从总览界面某张局部卡片直接穿镜钻进下级明细，建立空间方位感；
-     - **Z 轴向后拉远落定（Inverse Zoom，从超大缩回正常）**：全片 `75%` 峰值高潮（Peak）或重磅结论正式登场；
+     - **Z 轴向后拉远落定（Inverse Zoom，从超大缩回正常）**：全片 `75%` 核心结论出现；
      - **向上升起（`-Y`）**：最终解决方案浮出水面。
 
 ## 2. 第一步：先写镜头衔接参数表（核对四项连续要求）
 
-动代码排 `stage.html` 或子场景前，先按 [references/seam-and-motion-catalog.md](references/seam-and-motion-catalog.md) 为每一处场景接缝列出向量表，逐刀核对四条定律：
+动代码排 `stage.html` 或子场景前，先按 [references/seam-and-motion-catalog.md](references/seam-and-motion-catalog.md) 为每一处场景切换列出参数表，逐处核对 4 项衔接要求：
 
 1. **同轴同向（尤其注意 Z 轴缩放符号一致）**：
    - X 轴接 X 轴，Z 轴接 Z 轴，跨接缝不临时换轴；
@@ -52,4 +52,4 @@ description: 当用户需要把定稿脚本转化为多场景动态视频分镜�
 
 输出分两部分交付，直接对接 `video-code-render`：
 1. **可视化分镜与转场向量表**：`幕号 | 起止秒点 | 对应旁白正字 | 画面主体与动作 | 接缝转场技法与方向符号 | 音效触发点（SFX）`；
-2. **结构化 `timeline.json` 草案**：包含 `fps: 30`、`width/height`、`total_duration`、`scenes[]`（每幕起止时间、状态主题 `light/dark`、转场类型與参数）以及 `subtitles[]`（单行句级正字时间轴，`t = 0.00s` 首帧直接出有效画面，无超过 `0.5s` 的空白报幕片头）。
+2. **结构化 `timeline.json` 草案**：包含 `fps: 30`、`width/height`、`total_duration`、`scenes[]`（每幕起止时间、状态主题 `light/dark`、转场类型与参数）以及 `subtitles[]`（单行句级正字时间轴，`t = 0.00s` 首帧直接出有效画面，无超过 `0.5s` 的空白报幕片头）。

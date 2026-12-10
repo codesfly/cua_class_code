@@ -5,7 +5,7 @@
   仍存在**视觉语义盲区（拿不到 enabled / value / role 等控件状态）**——置灰按钮就是典型演示。
 
 混合决策（本文件的主角 smart_locate）：
-  ① 先查元素树：拿得到 → 连状态一起拿（能不能点一眼可见；置灰直接保留并由上层阻断，绝不换视觉绕过）
+  ① 先查元素树：拿得到 → 连状态一起拿（能不能点一眼可见；置灰直接保留并由上层阻断，不换视觉绕过）
   ② 元素树里没有（自绘界面）→ 回退视觉定位：对真实图像执行像素锚点连通域扫描，
      唯一命中才返回 (x, y, w, h)；0 个命中抛 VisualAnchorNotFound，>=2 个命中抛 AmbiguousVisualTarget
   ③ 状态未知怎么办：点了之后校验（W14），或信息不全时停下问人（W16 澄清回合）
@@ -148,7 +148,7 @@ def smart_locate(
     image: Image.Image | None = None,
     target_rgb: tuple[int, int, int] = DEFAULT_ANCHOR_RGB,
 ) -> dict:
-    """混合定位：优先元素、仅元素不存在时才回退视觉——置灰等状态异常绝不靠换路绕过。"""
+    """混合定位：优先元素、仅元素不存在时才回退视觉，置灰等状态异常不靠换路绕过。"""
     try:
         found = locate_by_element(name, tree)
         print(f"[element] 「{name}」role={found['role']} enabled={found['enabled']} bbox={found['bbox']}")
@@ -184,7 +184,7 @@ def main(argv=None) -> int:
     r = smart_locate("圆形旋钮", DEMO_TREE, image=single_canvas)
     assert r["via"] == "vision" and r["bbox"] == (620, 380, 60, 60)
 
-    print("\n── 场景 4：双锚点歧义（必须阻断，绝不猜测点击）──")
+    print("\n── 场景 4：双锚点歧义（必须阻断，不要猜测点击）──")
     dup_canvas = make_demo_canvas([(120, 200, 40, 40), (620, 380, 40, 40)])
     try:
         smart_locate("圆形旋钮", DEMO_TREE, image=dup_canvas)

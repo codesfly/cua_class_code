@@ -3,9 +3,9 @@
 方法卡（照着拆你自己的场景）：
   ① 判断和 W8 一模一样：**有结构能直读的就别喂给大模型**——csv 用内置 csv 模块、
      Excel 用 openpyxl、结构化 PDF 直接解析；没结构、要理解的才走 LLM 提取。省钱又稳。
-  ② 批量处理要**幂等 + 原子落盘 + 可断点续**（W14/W15）：每处理完一个文件就原子写盘
+  ② 批量处理要**幂等 + 原子写文件 + 可断点续**（W14/W15）：每处理完一个文件就原子写入
      「文件指纹 + 提取结果」，重跑时处理过的直接跳过、结果从缓存取回，汇总表一行不缺。
-  ③ `--inbox` 自动与 `--demo` 隔离独立工作目录，绝不把个人文件与 demo 缓存混在一起。
+  ③ `--inbox` 自动与 `--demo` 隔离独立工作目录，避免把个人文件与 demo 缓存混在一起。
 
 跑法：
   python case_docs.py --demo                  # 生成真实样例收件箱并跑一轮（默认 FakeLLM，零 API）
@@ -52,7 +52,7 @@ def resolve_workdir(inbox: Path | None, explicit_workdir: Path | None = None) ->
     return base, base / "state.json", base / "产出"
 
 
-# ── ① 样例收件箱：真实文件落盘（不是内存里的假数据）─────────────────
+# ── ① 样例收件箱：生成真实磁盘文件（不是内存里的假数据）─────────────────
 
 def make_sample_inbox(inbox_dir: Path = INBOX) -> None:
     """--demo 首跑生成 4 个真实文件：两个有结构（csv/xlsx）、两个无结构（txt）。"""
@@ -251,7 +251,7 @@ def extract_with_llm(text: str, real: bool) -> list[dict]:
     return extract_real(text) if real else extract_fake(text)
 
 
-# ── ⑤ 幂等 + 原子落盘 + 断点续：文件指纹 + 结果缓存 ───────────────────
+# ── ⑤ 幂等 + 原子写文件 + 断点续：文件指纹 + 结果缓存 ───────────────────
 
 def file_key(path: Path) -> str:
     """文件指纹 = 大小 + 修改时间：同名文件内容变了会重新处理，没变才跳过。"""

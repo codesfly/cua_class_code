@@ -14,7 +14,7 @@ SPEC.loader.exec_module(module)
 
 
 def test_element_route_wins_and_preserves_disabled_state():
-    # 即使传入画布，只要元素树命中（包括置灰按钮），也绝不走视觉绕过
+    # 即使传入画布，只要元素树命中（包括置灰按钮），也不走视觉绕过
     canvas = module.make_demo_canvas([(500, 400, 80, 32)])
     res = module.smart_locate("提交", module.DEMO_TREE, image=canvas)
     assert res["via"] == "element"

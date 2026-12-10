@@ -122,7 +122,7 @@ def test_install_all_nine_skills_across_cli_ide_and_web_targets(tmp_path: Path) 
 def test_prediction_lock_allows_retro_append_but_blocks_prediction_tamper(tmp_path: Path) -> None:
     pred_file = tmp_path / "EP01.md"
     pred_file.write_text(
-        "# EP01 盲预测\n\n"
+        "# EP01 发布前预测\n\n"
         "- **发布时间**：待发布\n\n"
         "## 预测\n\n"
         "- 1. EW：4 分\n"

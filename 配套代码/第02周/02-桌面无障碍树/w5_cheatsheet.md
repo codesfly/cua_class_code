@@ -12,7 +12,7 @@
 | Inspector 工具 | 写代码前先用它念控件 | `Inspect.exe`（Win SDK） | Accessibility Inspector（Xcode） | accerciser / dogtail sniff |
 | Python 库 | | `uiautomation` / `pywinauto(uia)` | `atomacos`（**不是** `atomac`） | `dogtail`（底层 `pyatspi2`） |
 
-> 定位优先用 **role + 顺序/层级**，`name` 当辅助——`name` 会随系统语言翻译，押在一个字符串上容易碎。
+> 定位优先用 **role + 顺序/层级**，`name` 当辅助：`name` 会随系统语言翻译，单靠一个固定字符串容易失效。
 
 ## 最小定位片段
 

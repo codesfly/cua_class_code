@@ -1,10 +1,10 @@
 # W7 语法速查 · 浏览器反检测与稳定性（选修）
 
-> **选修，知情选择**：主线遇到风控的默认动作是停下、转人工。这里把识别原理和工具完整教给你，用不用由你决定。用之前先读 选修讲义，回答“谁的账号、平台协议怎么写、出了事能否承受”三个问题。判分和结营不考这部分。
+> **选修，知情选择**：主线遇到风控的默认动作是停下、转人工。这里整理了常见的识别原理与工具供了解，用不用由你决定。用之前先读 选修讲义，回答“谁的账号、平台协议怎么写、出了事能否承受”三个问题。判分和结营不考这部分。
 
 > **合规先行**：以下只用于「自己的号被风控误伤」这类合法兜底场景；不绕付费墙、不爬禁止站、不教灰产。**所有手段都不是银弹，叠加 + 持续跟进才有效。**
 
-## 弹药一 · curl_cffi：TLS 指纹拟态，无浏览器取数
+## 方案一 · curl_cffi：TLS 指纹拟态，无浏览器取数
 
 ```python
 from curl_cffi import requests as cf
@@ -20,14 +20,14 @@ data = resp.json()                          # ajax 接口直接拿 JSON，不开
 - 只适合「靠接口/纯数据就能拿到」的场景；要登录交互、JS 动态渲染的，回浏览器。
 - 动静结合：静态取数用它省开销，动态交互交给浏览器。
 
-## 弹药二 · Camoufox：浏览器层内核级改指纹
+## 方案二 · Camoufox：浏览器层内核级改指纹
 
 ```python
 import os
 from camoufox.sync_api import Camoufox      # 旧 launcher 已弃用，用 Python 库
 
 with Camoufox(headless=True) as browser:    # 内核级改指纹的 Firefox，包 Playwright API
-    # ~ 不自动展开：库收到的是普通字符串，先 expanduser 成绝对路径（会话文件绝不进 Git）
+    # ~ 不自动展开：库收到的是普通字符串，先 expanduser 成绝对路径（会话文件不要提交进 Git）
     state = os.path.expanduser("~/.cua-sessions/auth_state.json")
     ctx = browser.new_context(storage_state=state)
     page = ctx.new_page()
@@ -48,7 +48,7 @@ async def main():
 ```
 
 - 2026 对 Cloudflare/Turnstile 躲避最强之一，但纯无头不稳、不是 Playwright drop-in。
-- 同类在动：zendriver（fork）、patchright——又一次「别押单一工具」。
+- 同类在动：zendriver（fork）、patchright，同样不要只依赖单一工具。
 
 ## 选型：动静结合
 
@@ -59,6 +59,6 @@ async def main():
 | 驱动层被 Cloudflare 秒拦（进阶） | nodriver（注意 AGPL / 稳定性） |
 | 验证码 | AI 识别 + **人工兜底**（不教打码灰产） |
 
-## 配套弹药（都不是银弹，叠加用）
+## 配套措施（组合使用，非万能方案）
 
 - 住宅代理（真实家庭 IP）· Cookie 持久化（接 W6 storage_state）· 多账号画像隔离 · 验证码人工兜底。

@@ -3,8 +3,8 @@
 W10 那个 while 循环的四个问题，这周逐个装上解药：
   ① 不能暂停      → interrupt()：跑到高危动作（含高危 UI 点击/输入/热键）停下等人，答复后从断点继续
   ② 崩了从头来    → checkpointer：安装 langgraph-checkpoint-sqlite 时默认落 SQLite，同 thread_id 跨进程恢复
-  ③ 危险没人拦    → 分级审批：显式标记 / 高危动作名 / UI 原子动作语义审查（needs_approval）
-  ④ 重放怕重做    → 动作摘要幂等收据表（IdempotencyLedger）：执行后落盘前崩了也不二次执行
+  ③ 危险没人拦    → 分级审批：高风险字段标记 / 高危动作名 / UI 原子动作语义审查（needs_approval）
+  ④ 重放怕重做    → 动作摘要幂等收据表（IdempotencyLedger）：执行后写库前中断也不二次执行
 
 图结构（W10 部件装进节点，scale/dpr 全部落入 AgentState，不靠闭包存状态）：
     START → think ──(有动作且未达上限)──→ execute → think …
@@ -42,7 +42,7 @@ from langgraph.types import Command, interrupt
 DEFAULT_PLANNER_MODEL = os.environ.get("CUA_PLANNER_MODEL", "deepseek-flash")
 API_TIMEOUT_SECONDS = 30.0
 
-# ── 分级审批：显式标记 / 高危动作 / UI 原子动作高危语义 ────────────────
+# ── 分级审批：高风险字段标记 / 高危动作 / UI 原子动作高危语义 ──────────────
 
 ALWAYS = {"delete", "pay", "send", "submit_credential", "publish"}
 NEVER = {"screenshot", "mouse_move", "scroll", "read", "wait"}
@@ -401,7 +401,7 @@ def main(argv=None) -> int:
         default=Path(tempfile.gettempdir()) / "cua_w11_agent.sqlite",
         help="SQLite 检查点与幂等收据数据库路径（未装 langgraph-checkpoint-sqlite 时自动回退内存）",
     )
-    parser.add_argument("--in-memory", action="store_true", help="显式使用内存检查点（不落盘）")
+    parser.add_argument("--in-memory", action="store_true", help="使用内存检查点（不写入磁盘）")
     parser.add_argument("--thread-id", default="w11-run", help="运行会话 thread_id（同 ID 可续跑）")
     args = parser.parse_args(argv)
 

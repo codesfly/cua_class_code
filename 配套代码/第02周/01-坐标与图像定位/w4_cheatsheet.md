@@ -6,7 +6,7 @@
 import sys, time
 import pyautogui
 
-# —— 鼠键控制：移动 / 拖拽 / 滚动 / 修饰键 ——
+# ── 鼠键控制：移动 / 拖拽 / 滚动 / 修饰键 ──
 pyautogui.moveTo(400, 300, duration=0.4)        # 平滑移动（duration 让它可见也更像真人）
 pyautogui.dragTo(600, 300, duration=0.4)        # 按住拖拽
 pyautogui.scroll(-300)                          # 向下滚（负数）
@@ -16,7 +16,7 @@ with pyautogui.hold("ctrl"):                    # 按住 ctrl 再点（多选）
     pyautogui.click(500, 400)
     pyautogui.click(500, 450)
 
-# —— 找图定位：比死坐标稳，但对缩放 / 主题 / 分辨率敏感 ——
+# ── 找图定位：比固定坐标稳，但对缩放 / 主题 / 分辨率敏感 ──
 box = pyautogui.locateOnScreen("save_btn.png", confidence=0.9,
                                region=(0, 0, 800, 600))   # region 缩范围，更快更准
 # 注意：confidence= 需先 pip install opencv-python；不装这个参数会直接报错。
@@ -24,14 +24,14 @@ box = pyautogui.locateOnScreen("save_btn.png", confidence=0.9,
 if box:
     pyautogui.click(pyautogui.center(box))
 
-# —— DPI 缩放（点偏的总根源）——
+# ── DPI 缩放（坐标偏移的常见原因）──
 if sys.platform == "win32":
     import ctypes
     ctypes.windll.shcore.SetProcessDpiAwareness(2)   # Windows：开 DPI 感知，坐标才和系统一致
 # macOS Retina：截图是逻辑分辨率的整数倍；找图后把坐标按比例缩回逻辑像素再点
 scale = pyautogui.screenshot().width / pyautogui.size().width   # =1 普通屏，=2 Retina
 
-# —— 等待 + 重试（真实界面有加载时间，别死等固定秒数）——
+# ── 等待 + 重试（真实界面有加载时间，别写死固定等待秒数）──
 def wait_for(image, timeout=10, confidence=0.9):
     end = time.time() + timeout
     while time.time() < end:
@@ -41,7 +41,7 @@ def wait_for(image, timeout=10, confidence=0.9):
         time.sleep(0.5)
     return None
 
-# —— 中文输入：write 不支持中文，走剪贴板 ——
+# ── 中文输入：write 不支持中文，走剪贴板 ──
 import pyperclip
 MOD = "command" if sys.platform == "darwin" else "ctrl"   # 跨平台修饰键
 pyperclip.copy("你好，世界")            # Linux 沙箱首次需 sudo apt install xclip
