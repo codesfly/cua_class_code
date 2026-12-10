@@ -41,4 +41,10 @@
 
 技术参考：[本周官方资料](https://docs.python.org/3/library/venv.html)。
 
-> **迁移样板与依赖**：本目录新增 [case_doc001_migration.py](case_doc001_migration.py)（演示对齐第 6 周 `evidence/migration.json` 成功/失败双路径契约的最小文档域迁移），依赖见 [requirements.txt](requirements.txt)。
+> **迁移样板、四大行业模拟样本与依赖**：
+> - [case_doc001_migration.py](case_doc001_migration.py)：对齐第 6 周 `evidence/migration.json` 成功/失败双路径零残留契约，内置默认 `doc001` 与 **4 套跨行业实战模板（4 选 1）**：
+>   1. `ecommerce`（电商多平台上架合规巡检与草稿核验，新增字段 `cma_report_no` / `sale_price` / `floor_price`）
+>   2. `erp_quote`（外贸/制造老桌面 ERP 询盘核价交接，新增字段 `erp_receipt_id` / `gross_margin_pct`）
+>   3. `bidding`（招投标资质与公开标准多源取证，新增字段 `standard_code` / `standard_status` / `cert_valid_until`）
+>   4. `store_ticket`（连锁门店多后台客诉工单巡检与分级拦截，新增字段 `platform_source` / `risk_level`）
+> - `samples/`：配齐上述四大行业的合规放行样本（`*_ok.md`）与触发红线拦截样本（`*_bad.md`），可直接拷入 `lessons/ip_assistant_migration/samples/` 改造个人阈值或新增字段；依赖见 [requirements.txt](requirements.txt)。

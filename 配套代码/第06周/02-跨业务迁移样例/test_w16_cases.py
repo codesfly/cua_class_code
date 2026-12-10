@@ -120,3 +120,62 @@ def test_case_doc001_migration_success_and_failure_contract(tmp_path):
     bad_out = tmp_path / "bad" / "result.json"
     assert migration_mod.main(["--input", str(bad_doc), "--output", str(bad_out)]) == 1
     assert not bad_out.exists()
+
+
+@pytest.mark.parametrize(
+    ("scenario", "expected_field", "expected_id"),
+    [
+        ("ecommerce", "cma_report_no", "SKU-304-01"),
+        ("erp_quote", "gross_margin_pct", "RFQ-2026-108"),
+        ("bidding", "standard_status", "BID-2026-042"),
+        ("store_ticket", "risk_level", "TKT-2026-519"),
+    ],
+)
+def test_four_industry_migration_samples_dual_path(tmp_path, capsys, scenario, expected_field, expected_id):
+    samples_dir = Path(__file__).with_name("samples")
+    ok_input = samples_dir / f"{scenario}_ok.md"
+    bad_input = samples_dir / f"{scenario}_bad.md"
+    assert ok_input.is_file() and bad_input.is_file()
+
+    ok_out = tmp_path / scenario / "ok" / "result.json"
+    assert migration_mod.main(["--scenario", scenario, "--input", str(ok_input), "--output", str(ok_out)]) == 0
+    payload = json.loads(ok_out.read_text(encoding="utf-8"))
+    assert payload["topic_id"] == expected_id
+    assert payload["scenario"] == scenario
+    assert expected_field in payload
+    assert payload["status"] == "verified"
+    assert payload["published"] is False
+    assert not list(ok_out.parent.glob("*.tmp"))
+
+    capsys.readouterr()
+    bad_out = tmp_path / scenario / "bad" / "result.json"
+    assert migration_mod.main(["--scenario", scenario, "--input", str(bad_input), "--output", str(bad_out)]) == 1
+    err = capsys.readouterr().err
+    assert "[停]" in err
+    assert not bad_out.exists()
+
+
+def test_industry_migration_edge_cases_and_full_demo(tmp_path):
+    assert migration_mod.main(["--demo"]) == 0
+
+    # 低毛利外贸单若获得「已特批」应允许生成待发草稿
+    approved_rfq = tmp_path / "rfq_approved.md"
+    approved_rfq.write_text(
+        "# 特批战略客户询盘单\n文档编号：RFQ-2026-199\n场景类型：erp_quote\n"
+        "桌面ERP回执：ERP-VERIFIED-9099\n测算毛利率：14.0\n主管特批：已特批\n",
+        encoding="utf-8",
+    )
+    approved_out = tmp_path / "approved" / "result.json"
+    assert migration_mod.main(["--input", str(approved_rfq), "--output", str(approved_out)]) == 0
+    assert json.loads(approved_out.read_text(encoding="utf-8"))["approval_status"] == "已特批"
+
+    # 招投标遇到不存在日历日（如 2026-02-30）必须失败即停且零残留
+    bad_date_bid = tmp_path / "bid_bad_date.md"
+    bad_date_bid.write_text(
+        "# 错日期投标单\n文档编号：BID-2026-999\n场景类型：bidding\n"
+        "引用标准号：GB 40070-2021\n公示查证状态：现行\n资质有效期至：2026-02-30\n开标日期：2026-02-01\n",
+        encoding="utf-8",
+    )
+    bad_date_out = tmp_path / "bad_date" / "result.json"
+    assert migration_mod.main(["--input", str(bad_date_bid), "--output", str(bad_date_out)]) == 1
+    assert not bad_date_out.exists()

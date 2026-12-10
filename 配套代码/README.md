@@ -11,6 +11,7 @@
 | [第 05 周](第05周/README.md) | 视觉混合定位、受限容器部署与故障恢复 | `01-视觉混合定位` · `02-受限容器部署` · `03-故障恢复加固` |
 | [第 06 周](第06周/README.md) | 轨迹评测、成本核算与跨业务迁移 | `01-轨迹评测与成本` · `02-跨业务迁移样例` |
 | [grading](grading/README.md) | 个人题面生成与自动复跑自查 | `variant.py` · `grade.py` |
+| [skills](skills/README.md) | 5+4 内容与代码化视频全链路 AI 工作流技能包（支持独立打包与跨端安装） | `00-account-profile` · `core` · `video` · `templates` · `install_skills.py` |
 
 ## 离线单测入口
 

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>16:9 确定性寻帧视频舞台样板（内置 6 套可切换风格预设 + window.renderAt）</title>
+  <style>
+    /* 默认预设：editorial-paper（暖纸杂志核查风）；可通过 URL ?style=xxx 或 window.setStageStyle('swiss-tech') 一键换肤 */
+    :root, #root[data-style="editorial-paper"] {
+      --bg-stage: #FAFAF8;
+      --bg-contrast: #12141C;
+      --text-main: #16171A;
+      --text-contrast: #F4F5F7;
+      --accent: #D97706;
+      --accent-soft: rgba(217, 119, 6, 0.14);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-bg-contrast: rgba(20, 23, 32, 0.94);
+      --card-border: rgba(22, 23, 26, 0.09);
+      --card-radius: 24px;
+      --font-heading: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --seam-sec: 0.30;
+    }
+    #root[data-style="swiss-tech"] {
+      --bg-stage: #F5F7FA; --bg-contrast: #0F172A;
+      --text-main: #0F172A; --text-contrast: #F8FAFC;
+      --accent: #0066FF; --accent-soft: rgba(0, 102, 255, 0.12);
+      --card-bg: #FFFFFF; --card-bg-contrast: #1E293B;
+      --card-border: rgba(15, 23, 42, 0.14); --card-radius: 6px;
+      --seam-sec: 0.22;
+    }
+    #root[data-style="obsidian-terminal"] {
+      --bg-stage: #0B0D13; --bg-contrast: #050508;
+      --text-main: #F4F5F7; --text-contrast: #F4F5F7;
+      --accent: #FBBF24; --accent-soft: rgba(251, 191, 36, 0.15);
+      --card-bg: rgba(22, 26, 36, 0.92); --card-bg-contrast: rgba(12, 14, 20, 0.95);
+      --card-border: rgba(244, 245, 247, 0.14); --card-radius: 16px;
+      --seam-sec: 0.24;
+    }
+    #root[data-style="executive-navy"] {
+      --bg-stage: #FBFBF9; --bg-contrast: #0B192C;
+      --text-main: #0F1E36; --text-contrast: #F8FAFC;
+      --accent: #C59B27; --accent-soft: rgba(197, 155, 39, 0.15);
+      --card-bg: #FFFFFF; --card-bg-contrast: #132742;
+      --card-border: rgba(15, 30, 54, 0.12); --card-radius: 8px;
+      --seam-sec: 0.34;
+    }
+    #root[data-style="warm-linen"] {
+      --bg-stage: #F4EFE6; --bg-contrast: #221E1A;
+      --text-main: #2B2520; --text-contrast: #F7F3EC;
+      --accent: #C85A32; --accent-soft: rgba(200, 90, 50, 0.14);
+      --card-bg: rgba(255, 252, 247, 0.94); --card-bg-contrast: rgba(43, 37, 32, 0.94);
+      --card-border: rgba(43, 37, 32, 0.10); --card-radius: 28px;
+      --seam-sec: 0.36;
+    }
+    #root[data-style="high-contrast-news"] {
+      --bg-stage: #FFFFFF; --bg-contrast: #0A0A0C;
+      --text-main: #111111; --text-contrast: #FFFFFF;
+      --accent: #E11D48; --accent-soft: rgba(225, 29, 72, 0.13);
+      --card-bg: #F8F8FA; --card-bg-contrast: #16161A;
+      --card-border: rgba(17, 17, 17, 0.18); --card-radius: 4px;
+      --seam-sec: 0.20;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background: #12141C; /* 不透明底色防跨幕白闪 */
+      font-family: var(--font-heading);
+    }
+    #root {
+      position: relative; width: 1920px; height: 1080px;
+      background-color: var(--bg-stage);
+      /* 局部径向微光造空间景深，避免深色全屏线性渐变在 H.264 压缩下产生色带断层 */
+      background-image: radial-gradient(circle at 78% 22%, var(--accent-soft), transparent 52%);
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    #root.theme-dark {
+      background-color: var(--bg-contrast);
+      background-image: radial-gradient(circle at 75% 26%, var(--accent-soft), transparent 55%);
+      color: var(--text-contrast);
+    }
+    .header-tag {
+      position: absolute; top: 96px; left: 156px;
+      padding: 10px 22px; border-radius: calc(var(--card-radius) * 0.4 + 4px);
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 26px; font-weight: 700;
+    }
+    .main-card {
+      position: absolute; top: 188px; left: 156px; width: 1480px; height: 620px;
+      padding: 56px 64px; border-radius: var(--card-radius);
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      display: flex; flex-direction: column; justify-content: center; gap: 28px;
+    }
+    #root.theme-dark .main-card {
+      background: var(--card-bg-contrast);
+      border-color: rgba(244, 245, 247, 0.14);
+    }
+    .headline { font-size: 68px; font-weight: 800; line-height: 1.24; letter-spacing: -0.03em; }
+    .accent { color: var(--accent); }
+    .detail { font-size: 36px; line-height: 1.52; opacity: 0.88; max-width: 34em; }
+    .sig-bar {
+      position: absolute; left: 156px; top: 882px; width: 1480px; height: 54px;
+      padding: 0 24px; border-radius: 10px;
+      background: var(--card-bg); color: var(--text-main);
+      border: 1px solid var(--card-border);
+      display: flex; align-items: center; gap: 18px;
+      font-size: 28px; font-weight: 600; white-space: nowrap; overflow: hidden;
+    }
+    #root.theme-dark .sig-bar {
+      background: var(--card-bg-contrast); color: var(--text-contrast);
+    }
+    .seal {
+      padding: 4px 12px; border-radius: 6px;
+      background: var(--accent); color: #FFFFFF; font-size: 22px; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-style="editorial-paper">
+    <div class="header-tag" data-audit="header" id="scene-badge">01 · 日常选购习惯变化</div>
+    <div class="main-card" data-audit="main-card" id="card">
+      <div class="headline" id="headline">正面宣传词退场后，<span class="accent">挑好酱油只看背面两行</span></div>
+      <div class="detail" id="detail">第一行看配料表前四位原料顺位，第二行看质量等级对应的氨基酸态氮实标数值。</div>
+    </div>
+    <div class="sig-bar" data-audit="sig-bar">
+      <span class="seal">标准核查</span>
+      <span id="sub-line">去超市买酱油，直接翻到背面只看两处地方就行。</span>
+    </div>
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        start: 0.0, end: 3.0, dark: false,
+        badge: "01 · 日常选购习惯变化",
+        headline: "正面宣传词退场后，<span class='accent'>挑好酱油只看背面两行</span>",
+        detail: "第一行看配料表前四位原料顺位，第二行看质量等级对应的氨基酸态氮实标数值。",
+        sub: "去超市买酱油，直接翻到背面只看两处地方就行。"
+      },
+      {
+        start: 3.0, end: 6.0, dark: true,
+        badge: "02 · 公开标准阈值核对（GB/T 18186-2025）",
+        headline: "特级氨基酸态氮 <span class='accent'>≥ 0.80 g/100mL</span>",
+        detail: "配料干净不堆增鲜剂，数值还能稳达特级零点八以上，说明鲜味来自粮食自然发酵。",
+        sub: "按最新质量通则分级，特级要求每百毫升达到零点八克以上。"
+      }
+    ];
+
+    const VALID_STYLES = new Set([
+      "editorial-paper", "swiss-tech", "obsidian-terminal",
+      "executive-navy", "warm-linen", "high-contrast-news"
+    ]);
+    const urlStyle = new URLSearchParams(window.location.search).get("style");
+    if (urlStyle && VALID_STYLES.has(urlStyle)) {
+      document.getElementById("root").dataset.style = urlStyle;
+    }
+
+    window.setStageStyle = function(styleId) {
+      if (VALID_STYLES.has(styleId)) {
+        document.getElementById("root").dataset.style = styleId;
+      }
+    };
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    // 高质感物理落定曲线（快起慢收，模拟 cubic-bezier(0.16, 1, 0.3, 1)，且从 scale(0.94) 起步拒绝 scale(0) 奇点炸出）
+    function easeInPow4(p) { return p * p * p * p; }
+    function easeOutQuint(p) { const u = 1 - p; return 1 - u * u * u * u * u; }
+
+    window.renderAt = function(tSec) {
+      const t = Math.max(0, Number(tSec) || 0);
+      const sc = SCENES.find((s) => t >= s.start && t < s.end) || SCENES[SCENES.length - 1];
+      const root = document.getElementById("root");
+      const card = document.getElementById("card");
+      const seamDur = parseFloat(getComputedStyle(root).getPropertyValue("--seam-sec")) || 0.30;
+
+      root.classList.toggle("theme-dark", Boolean(sc.dark));
+      document.getElementById("scene-badge").textContent = sc.badge;
+      document.getElementById("headline").innerHTML = sc.headline;
+      document.getElementById("detail").textContent = sc.detail;
+      document.getElementById("sub-line").textContent = sc.sub;
+
+      let offsetX = 0;
+      let scaleVal = 1.0;
+      let blurPx = 0;
+      const entryElapsed = t - sc.start;
+      const exitRemain = sc.end - t;
+      const exitDur = seamDur * 0.72; // 非对称时长：离场比进场更干脆
+      if (sc.start > 0 && entryElapsed < seamDur) {
+        const p = easeOutQuint(clamp01(entryElapsed / seamDur));
+        offsetX = (1 - p) * 220;
+        scaleVal = 0.94 + 0.06 * p;
+        blurPx = (1 - p) * 16;
+      } else if (sc.end < 6.0 && exitRemain < exitDur) {
+        const p = easeInPow4(clamp01(1 - exitRemain / exitDur));
+        offsetX = -p * 220;
+        scaleVal = 1.0 - 0.04 * p;
+        blurPx = p * 16;
+      }
+      card.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0) scale(${scaleVal.toFixed(4)})`;
+      card.style.filter = blurPx > 0.2 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+      window.__stageReady = true;
+    };
+
+    window.__stageCount = () => SCENES.length;
+    window.__stageGo = (idx) => {
+      const target = SCENES[Math.max(0, Math.min(SCENES.length - 1, idx))];
+      window.renderAt(target.start + 0.5);
+    };
+    window.renderAt(0);
+  </script>
+</body>
+</html>

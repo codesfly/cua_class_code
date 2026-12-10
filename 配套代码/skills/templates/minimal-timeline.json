@@ -1,0 +1,15 @@
+{
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "style": "editorial-paper",
+  "total_duration": 6.0,
+  "scenes": [
+    { "id": "S01", "start": 0.0, "end": 3.0, "theme": "light", "seam_out": "cut-the-curve-left" },
+    { "id": "S02", "start": 3.0, "end": 6.0, "theme": "dark", "seam_in": "cut-the-curve-left" }
+  ],
+  "subtitles": [
+    { "start": 0.0, "end": 2.9, "text": "去超市买酱油，直接翻到背面只看两处地方就行。" },
+    { "start": 3.0, "end": 5.8, "text": "按最新质量通则分级，特级要求每百毫升达到零点八克以上。" }
+  ]
+}
