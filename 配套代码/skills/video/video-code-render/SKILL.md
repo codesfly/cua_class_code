@@ -5,7 +5,7 @@ description: 当用户已准备好动态视频 HTML 舞台（支持 window.rende
 
 # video-code-render：确定性时间轴寻帧渲染、关键帧 QA 与 Colab 云端高清出片
 
-用网页技术（HTML / CSS / Canvas / SVG / GSAP）做视频，如果直接拿录屏软件去录浏览器实时播放，机器一卡就会掉帧、定时器会漂移、音画经常错开。工业级代码出片的核心秘密只有一条：**让页面彻底脱离真实流逝的挂钟时间，变成一个纯数学时间函数 `window.renderAt(t)`**——渲染器想要第 `135` 帧，就告诉页面“把画面定格在 `t = 4.500` 秒”，截完图再走下一帧，不管电脑快慢，渲出来的每一帧永远 100% 精确不掉帧。
+用网页技术（HTML / CSS / Canvas / SVG / GSAP）做视频，如果直接拿录屏软件去录浏览器实时播放，机器一卡就会掉帧、定时器会漂移、音画经常错开。代码化出片的核心做法只有一条：**让页面脱离真实流逝的挂钟时间，变成一个纯数学时间函数 `window.renderAt(t)`**。渲染器想要第 `135` 帧，就告诉页面“把画面定格在 `t = 4.500` 秒”，截完图再走下一帧，不管电脑快慢，渲出来的每一帧时间位置都准确对齐、不会掉帧。
 
 ## 1. 确定性视频舞台的四条硬契约（写 `stage.html` 必守）
 
@@ -13,7 +13,7 @@ description: 当用户已准备好动态视频 HTML 舞台（支持 window.rende
 1. **暴露全局寻帧入口 `window.renderAt(t_sec)`**（或 HyperFrames 暂停时间轴 `window.__timelines`）：传入任意秒数 `t_sec`，页面立即同步计算出当前哪一幕在场、卡片位移缩放停在哪个精确插值、哪一句单行字幕亮起，并把 `window.__stageReady = true` 置位；
 2. **禁用一切非确定性时间源**：页面脚本内**严禁使用 `Date.now()`、`setInterval`、`setTimeout` 驱动动画，严禁使用未固定种子的 `Math.random()` 或无限循环 `repeat: -1`**；所有动画位置只能是 `t_sec` 的纯函数（或 `paused: true` 的 GSAP 时间轴执行 `tl.seek(t_sec)`）；
 3. **全部字体、图片与脚本本地化，且禁用 `<iframe>` 与冲突 `transform`**：
-   - 不引用外网 CDN；**严禁用 `<iframe>` 嵌入网页**（寻帧渲染器无法驱动 iframe 内部时间，渲染必冻结或白屏，一律改用本地分层高清截图）；
+   - 不引用外网 CDN；**严禁用 `<iframe>` 嵌入网页**（寻帧渲染器无法驱动 iframe 内部时间，渲染会冻结或白屏，一律改用本地分层高清截图）；
    - 同一 DOM 节点不叠加两条冲突的 `transform` 动画（如需“入场位移 + 持续微推放大”，拆成外层包裹 `div` 管入场、内层元素管持续微推），暂停时间轴内一律写明双端状态的 `fromTo()`；
    - CSS 过渡明确指定具体属性，不使用 `transition: all`。
 4. **`#root` 不透明底色 + 首帧零空等**：`t = 0.00s` 首帧直接呈现完整可读主画面（非内容片头帧 `<= 0.5s`），末句结束后隔 `0.22–0.25s` 顺接落款签名。
@@ -60,7 +60,7 @@ cd "$HOME/cua-camp"
 ```
 
 ### 通道 B：Google Colab 多核 CPU 云端渲染与立即关机（适合 2K 高清或 3 分钟以上长片）
-先在本地用 `--scale 0.667` 快速跑一版 `720p` 确认音画节奏无误后，不在笔记本上死扛几千帧高清渲染（网页 + `libx264` 吃多核 CPU 与内存，无需昂贵 GPU，开 `--high-mem` 8 核 CPU 实例最划算）：
+先在本地用 `--scale 0.667` 快速跑一版 `720p` 确认音画节奏无误后，不用笔记本硬跑几千帧高清渲染（网页 + `libx264` 吃多核 CPU 与内存，无需昂贵 GPU，开 `--high-mem` 8 核 CPU 实例最划算）：
 1. **打最小运行包**：仅把 `stage.html`、本地 `assets/`、`timeline.json`、`audio_master_full.m4a` 与 `deterministic_render.py` 打进 `bundle.zip` 上传（不塞 `.venv` 或原始大 `.wav`）；
 2. **安装 Linux 开源中文字体**：在 Colab 执行 `apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra ffmpeg && fc-cache -f` 后运行 `deterministic_render.py --workers 6`；
-3. **拉回核验并当场关停云主机（铁律）**：`colab download` 拉回成品 MP4 并用 `ffprobe` 核验视频流、音轨与时长正常后，**立即运行 `colab stop -s <会话名>` 并通过 `colab sessions` 确认 `Active assignments: 0`**，不要留空转实例扣费。
+3. **拉回核验并当场关停云主机（硬性要求）**：`colab download` 拉回成品 MP4 并用 `ffprobe` 核验视频流、音轨与时长正常后，**立即运行 `colab stop -s <会话名>` 并通过 `colab sessions` 确认 `Active assignments: 0`**，不要留空转实例扣费。
