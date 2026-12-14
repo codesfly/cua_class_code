@@ -1,12 +1,12 @@
-"""W16 · 案例三：消息处理助理（完整实现）—— 收消息 → 归类 → 整理成简报 → 起草回复 → 逐条人工审 → 存「待发送」。
+"""第 6 周 · 案例三：消息处理助理（完整实现）：收消息 → 归类 → 整理成简报 → 起草回复 → 逐条人工审 → 存「待发送」。
 
 ⚠️ 合规红线（先读，必讲）：
   **微信个人号自动化违反平台规范、有封号风险。** 本 demo 用本地样例消息做
   **技术方法演示**（消息理解 + 归类 + 起草），不接任何个人微信。真要上生产：
   走**企业微信官方接口**（应用消息 API / 会话存档），或邮件 IMAP 这类
-  自己有权接入的渠道——合规的路一直都在。
-  与案例二同一条约束：**发送是外向不可逆动作 = 总是审批**。本工具刻意
-  **不实现自动发送**：批准的回复落到「待发送」目录，由人工在官方客户端发出。
+  自己有权接入的合规渠道。
+  与案例二同一条约束：**发送属于对外不可逆动作，必须经过人工审批**。本工具刻意
+  **不实现自动发送**：批准的回复保存到「待发送」目录，由人工在官方客户端发出。
 
 跑法：
   python case_messages.py --demo                    # 样例收件箱走全流程，逐条问你 y/N
@@ -33,7 +33,7 @@ WORK = Path(tempfile.gettempdir()) / "w16_messages_demo"
 OUTBOX = WORK / "待发送"
 LEDGER = WORK / "处理台账.jsonl"    # 每条消息的最终处置都留痕：批准 / 跳过 / 归档
 
-RED_LINE = ("⚠️ 红线：微信个人号自动化违反平台规范、有封号风险——本 demo 只处理本地样例消息；"
+RED_LINE = ("⚠️ 红线：微信个人号自动化违反平台规范、有封号风险；本 demo 只处理本地样例消息；"
             "生产接入走企业微信官方 API 等有权渠道；发送永远由人工完成。")
 
 UNSAFE_FILENAME_CHARS = set('/\\:*?"<>|\r\n\t\x00')
@@ -106,7 +106,7 @@ CLASSIFY_SYSTEM = (
 
 
 def classify_real(msgs: list[dict]) -> dict[str, dict]:
-    """DeepSeek 批量归类（默认模型对齐课程技术基线 deepseek-flash）。"""
+    """DeepSeek 批量归类（默认演示模型 deepseek-flash）。"""
     from openai import OpenAI
 
     payload = "\n".join(f"- id={msg_id(m)} 来自「{m['from']}」：{m['text']}" for m in msgs)
@@ -152,7 +152,7 @@ def classify_all(msgs: list[dict], real: bool) -> list[dict]:
 # ── ③ 整理：分类简报（人只看这一屏，不用翻原始消息流）──────────────────
 
 def print_digest(msgs: list[dict]) -> None:
-    print("\n—— 今日消息简报 ——")
+    print("\n=== 今日消息简报 ===")
     for cat in CATEGORIES:
         group = [m for m in msgs if m["category"] == cat]
         if not group:
@@ -177,7 +177,7 @@ REPLY_TEMPLATES = {
 
 
 def draft_reply(msg: dict) -> str:
-    """样板用「类别 → 模板」起草，输出始终只是待审草稿——起草可自动，发送永远人工。"""
+    """样板用「类别 → 模板」起草，输出始终只是待审草稿：起草可自动，发送必须人工确认。"""
     return REPLY_TEMPLATES[msg["category"] if msg["category"] in REPLY_TEMPLATES else "其它"]
 
 
@@ -211,7 +211,7 @@ def save_outgoing(msg: dict, reply: str, *, outbox: Path | None = None) -> Path:
         f"- 原消息：{msg['text']}\n"
         f"- 批准时间：{datetime.now().isoformat(timespec='seconds')}\n\n"
         f"---\n\n{reply}\n\n---\n"
-        f"发送方式：由人工在官方客户端发出——本工具不做自动发送（红线见 README）。\n",
+        f"发送方式：由人工在官方客户端发出，本工具不做自动发送（红线见 README）。\n",
         encoding="utf-8",
     )
     return path
@@ -222,7 +222,7 @@ def review_queue(msgs: list[dict]) -> tuple[int, int, int]:
     queue = sorted((m for m in msgs if m["category"] != "广告"),
                    key=lambda m: not m["urgent"])
     approved = skipped = 0
-    print(f"\n—— 逐条审批（{len(queue)} 条，急件在前；发送永远人工点）——")
+    print(f"\n=== 逐条审批（{len(queue)} 条，急件在前；发送永远人工点）===")
     for i, m in enumerate(queue, 1):
         reply = draft_reply(m)
         print(f"[{i}/{len(queue)}]{'【急】' if m['urgent'] else ''} {m['from']}（{m['category']}）：{m['text']}")
@@ -248,7 +248,7 @@ def review_queue(msgs: list[dict]) -> tuple[int, int, int]:
 # ── 主流程 ────────────────────────────────────────────────────────────
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="W16 案例三：消息处理助理（不自动发送）")
+    parser = argparse.ArgumentParser(description="案例三：消息处理助理（不自动发送）")
     parser.add_argument("--demo", action="store_true", help="样例收件箱走全流程")
     parser.add_argument("--inbox", type=Path, help="自己的消息文件（JSON 数组：from/text）")
     parser.add_argument("--real", action="store_true", help="归类用 DeepSeek（默认 deepseek-flash）")

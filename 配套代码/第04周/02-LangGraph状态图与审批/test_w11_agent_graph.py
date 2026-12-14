@@ -91,7 +91,7 @@ def test_max_steps_35_succeeds_with_dynamic_recursion_limit():
 
 
 def test_needs_approval_catches_w10_high_risk_ui_actions():
-    # W10 planner_tools 输出的是 click / type_text / press_key 等原子动作
+    # planner_tools 输出的是 click / type_text / press_key 等原子动作
     assert module.needs_approval({"type": "click", "target": "删除按钮"}) is True
     assert module.needs_approval({"type": "click", "target": "立即发布"}) is True
     assert module.needs_approval({"type": "click", "target": "确认支付"}) is True

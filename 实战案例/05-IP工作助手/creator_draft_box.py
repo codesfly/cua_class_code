@@ -65,7 +65,7 @@ FORBIDDEN_DOM_PUBLISH_RE = re.compile(
 
 def _contains_draft_marker(value: str) -> bool:
     lowered = value.lower()
-    return "草稿" in value or "draft" in lowered
+    return "草稿" in value or "暂存" in value or "draft" in lowered
 
 
 def _verify_single_locator(locator, label: str, selector: str) -> None:
@@ -234,6 +234,8 @@ def stage_draft(
     draft_selector: str = "#draft",
     save_selector: str = "#save-draft",
     saved_selector: str | None = None,
+    video_file: Path | str | None = None,
+    file_input_selector: str = "input[type='file']",
     draft_override: str | None = None,
     require_gb: bool = False,
     card_path: Path | str | None = None,
@@ -272,11 +274,16 @@ def stage_draft(
         raise ValueError(f"unsupported mode: {mode}")
     anchor = None
     safe_url = None
+    video_resolved: Path | None = None
+    if video_file is not None:
+        video_resolved = Path(video_file)
+        if not video_resolved.is_file():
+            raise ValueError(f"video file does not exist: {video_file}")
     if mode == "persistent-profile":
         if not profile_dir or not creator_url:
             raise ValueError("persistent-profile mode requires both --profile-dir and --creator-url")
         if not isinstance(saved_selector, str) or not saved_selector.strip():
-            raise ValueError("persistent-profile mode requires --saved-selector (e.g. 'text=草稿') to verify save postcondition")
+            raise ValueError("persistent-profile mode requires --saved-selector (e.g. 'text=暂存成功' or '#saved-toast') to verify save postcondition")
         validate_safe_action_target(saved_selector)
         if saved_selector.strip() in {title_selector.strip(), draft_selector.strip(), save_selector.strip()}:
             raise ValueError("--saved-selector must point to an independent saved-state indicator, not the editor or save button")
@@ -354,9 +361,24 @@ def stage_draft(
                 )
                 page = context.pages[0] if context.pages else context.new_page()
                 page.goto(safe_url, wait_until="domcontentloaded", timeout=30000)
+                if video_resolved is not None:
+                    file_loc = page.locator(file_input_selector).first
+                    try:
+                        file_loc.wait_for(state="attached", timeout=15000)
+                    except Exception as error:
+                        raise ValueError(
+                            f"file input {file_input_selector!r} did not mount on creator page: {error}"
+                        ) from error
+                    file_loc.set_input_files(str(video_resolved.resolve()))
                 title_loc = page.locator(title_selector)
                 draft_loc = page.locator(draft_selector)
                 save_loc = page.locator(save_selector)
+                try:
+                    title_loc.first.wait_for(state="attached", timeout=15000)
+                except Exception as error:
+                    raise ValueError(
+                        f"title target {title_selector!r} did not mount (on video post pages, pass --video-file first): {error}"
+                    ) from error
                 _verify_single_locator(title_loc, "title", title_selector)
                 _verify_single_locator(draft_loc, "draft", draft_selector)
                 _verify_safe_dom_save_target(save_loc, save_selector)
@@ -406,7 +428,9 @@ def main() -> int:
     parser.add_argument("--title-selector", default="#title")
     parser.add_argument("--draft-selector", default="#draft")
     parser.add_argument("--save-selector", default="#save-draft")
-    parser.add_argument("--saved-selector", default=None, help="真实账号模式下保存后必须出现的回执/草稿提示选择器")
+    parser.add_argument("--saved-selector", default=None, help="真实账号模式下保存后必须出现的回执/暂存成功提示选择器")
+    parser.add_argument("--video-file", type=Path, default=None, help="真实视频发布页需先上传本地 mp4 才会渲染标题框与暂存按钮")
+    parser.add_argument("--file-input-selector", default="input[type='file']", help="视频文件上传 input 选择器")
     parser.add_argument("--draft-text", default=None)
     parser.add_argument("--require-gb", action="store_true")
     parser.add_argument("--card", type=Path, default=None, help="本人查证卡 CSV（真实账号模式必填）")
@@ -426,6 +450,8 @@ def main() -> int:
         draft_selector=args.draft_selector,
         save_selector=args.save_selector,
         saved_selector=args.saved_selector,
+        video_file=args.video_file,
+        file_input_selector=args.file_input_selector,
         draft_override=args.draft_text,
         require_gb=args.require_gb,
         card_path=args.card,

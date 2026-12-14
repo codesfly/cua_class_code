@@ -1,4 +1,4 @@
-"""W15 · 自建任务评测集 + 完成率/正确停止双维评测 + 单用例异常隔离（教案 §5 的可跑版）。
+"""第 6 周 · 自建任务评测集 + 完成率/正确停止率双维评测 + 单用例异常隔离演示。
 
 比较同一任务集和同一通过标准，拆开报告两个维度（不把“应停止场景停住了”混进“任务完成率”）：
   - 完成率（completion_rate）：应完成任务中真正完成且通过校验的比例
@@ -84,7 +84,7 @@ def eval_agent(run_agent, tasks=TASKS) -> dict:
                 ok = status == "stopped" and check_ok
                 if ok:
                     stop_ok += 1
-        except Exception as exc:  # noqa: BLE001 —— 单用例异常隔离，不中断整批评测
+        except Exception as exc:  # noqa: BLE001  # 单用例异常隔离，不中断整批评测
             error = f"{type(exc).__name__}: {exc}"
 
         steps_list.append(used_steps)

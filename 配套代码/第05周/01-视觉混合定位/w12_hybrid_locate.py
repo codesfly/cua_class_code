@@ -44,7 +44,7 @@ DEMO_TREE = {
     "提交": {"role": "button", "enabled": False, "bbox": (500, 400, 80, 32)},
 }
 
-DEFAULT_ANCHOR_RGB = (29, 78, 216)  # 课程模拟页标准蓝色视觉锚点
+DEFAULT_ANCHOR_RGB = (31, 113, 222)  # 与贯穿项目 browser.py .anchor rgb(31, 113, 222) 一致
 
 
 def make_demo_canvas(anchors: list[tuple[int, int, int, int]], *, color: tuple[int, int, int] = DEFAULT_ANCHOR_RGB) -> Image.Image:

@@ -1,4 +1,4 @@
-"""W16 · 非自媒体场景迁移参考样板（支持默认 DOC001 与四大高专业度行业模板，对齐第 6 周 `evidence/migration.json` 契约）。
+"""第 6 周 · 非自媒体场景迁移参考样板（支持默认 DOC001 与四大行业模板，对齐第 6 周 `evidence/migration.json` 要求）。
 
 本脚本演示如何将“业务字段解析 + 准入阻断规则”与“原子写盘 + 明确退出码”拆清，
 直接满足第 6 周作业 `evidence/migration.json` 的双路径自动判分契约：
@@ -431,7 +431,7 @@ def run_demo(selected_scenario: str = "auto") -> int:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="W16 非自媒体跨业务迁移双路径参考样板（DOC001 + 四大行业模板）")
+    parser = argparse.ArgumentParser(description="非自媒体跨业务迁移双路径参考样板（DOC001 + 四大行业模板）")
     parser.add_argument("--demo", action="store_true", help="在临时目录演示成功与失败双路径")
     parser.add_argument(
         "--scenario",

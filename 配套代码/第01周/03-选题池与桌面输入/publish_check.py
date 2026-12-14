@@ -1,10 +1,10 @@
-"""口播双闸质检、合规红线拦截与 TTS 读音转写脚本（第 1 周第 06 节产线零件）。
+"""口播合规红线、文风句式检查与 TTS 读音转写脚本（第 1 周第 06 节产线零件）。
 
 用途：
 1. 读取从候选池导出的 topic.md（绑定选题 ID 与标题）；
 2. 对口播稿依次执行：
    - 平台红线检查：无证涉医词、绝对化极限词、站外导流词（微信/粉丝群/私信报价/外链）；
-   - 去 AI 词表与结构闸检查：禁用营销词、报幕词、连续对仗句、过多自问自答；
+   - 去 AI 词表与句式检查：禁用营销词、报幕词、连续对仗句、过多自问自答；
    - 入口宽度（EW）初检：标题 <= 30 字、前四字不含标准编号代码；
 3. 合规放行时，将斜杠/小数单位与标准编号（如 0.80 g/100mL、GB/T 18186-2025）转写为 TTS 中文读法并写入 --tts-out，
    写出 status="verified" 回执 JSON；拦截失败时拒绝写出 --tts-out，写出 status="blocked" 回执 JSON 并退出码 2。
@@ -101,7 +101,7 @@ def normalize_for_tts(text: str) -> str:
 
 
 def check_script(title: str, spoken_text: str) -> list[str]:
-    """执行入口宽度、平台红线、去 AI 词表与结构闸检查；返回命中问题列表。"""
+    """执行入口宽度、平台红线、去 AI 词表与句式检查；返回命中问题列表。"""
     reasons: list[str] = []
     clean_title = title.strip()
     if not clean_title:
@@ -125,15 +125,15 @@ def check_script(title: str, spoken_text: str) -> list[str]:
             reasons.append(f"命中禁用营销词或生造黑话：{word}")
     for word in SIGNPOST_BANS:
         if word in spoken_text:
-            reasons.append(f"结构闸命中报幕套话：{word}")
+            reasons.append(f"句式检查命中报幕套话：{word}")
 
-    antithesis_hits = len(re.findall(r"不是[^。！？\n]{1,24}而是", spoken_text))
+    antithesis_hits = len(re.findall(r"不是[^。！？；;\n]{1,24}?而是", spoken_text))
     if antithesis_hits >= 2:
-        reasons.append(f"结构闸命中连续对仗句式（不是…而是… 共 {antithesis_hits} 处）")
+        reasons.append(f"句式检查命中连续对仗句式（不是…而是… 共 {antithesis_hits} 处）")
 
     q_marks = spoken_text.count("？") + spoken_text.count("?")
     if q_marks > 2:
-        reasons.append(f"结构闸命中过多自问自答（问号 {q_marks} 处，建议 <= 2 处）")
+        reasons.append(f"句式检查命中过多自问自答（问号 {q_marks} 处，上限 2 处）")
 
     return reasons
 
@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
             "tts_normalized": False,
         }
         args.receipt.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"[拦停] {topic_id} 命中 {len(reasons)} 条红线或结构闸：" + "；".join(reasons[:3]), file=sys.stderr)
+        print(f"[拦停] {topic_id} 命中 {len(reasons)} 条合规或句式规则：" + "；".join(reasons[:3]), file=sys.stderr)
         return 2
 
     tts_text = normalize_for_tts(spoken)
@@ -213,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         "tts_written": tts_written,
     }
     args.receipt.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[ok] {topic_id} 口播双闸与合规检查通过（0 命中）→ {args.receipt}")
+    print(f"[ok] {topic_id} 口播合规与文风检查通过（0 命中）→ {args.receipt}")
     return 0
 
 

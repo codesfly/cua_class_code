@@ -1,4 +1,4 @@
-"""W10 · DeepSeek Planner + grounding 的两段式 Computer Use Agent。
+"""第 4 周扩展 · DeepSeek Planner + grounding 的两段式 Computer Use Agent。
 
 课程约束把视觉定位与任务规划拆成两层（服务商本身支持图像输入，但本课约定规划器只读结构化观察）：
   1. grounding 适配层把截图转成摘要 + 可操作元素 bbox；

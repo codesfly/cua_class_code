@@ -1,45 +1,40 @@
-# W13 · 隔离运行与部署 · 配套实操
+# 第 5 周 02 · 只读受限容器部署 · 配套实操
 
-> 对应 6 周课第 5 周（03 节），主线作业见 第 5 周综合作业。能力主线：环境能够重建，状态能够保留，运行权限与任务需要相匹配。
+> 对应第 5 周第 03 节，主线作业见 第 5 周综合作业。核心边界：运行环境可按配方重建，持久状态只落在专用挂载目录，容器运行权限收紧到任务所需的最小范围。
 
 ## 前置与运行位置
 
-完成 W8 工作流与 W11 状态概念；宿主 Docker 可用；专用输出目录具备容器 UID 写权限。
+已完成第 3–4 周工作流与 SQLite 审批状态练习；宿主机 Docker 引擎可用，当前为非 `root` 普通用户（`id -u` 不为 `0`）。
 
-按 [贯穿项目 README](../../../实战案例/05-IP工作助手/README.md) 首次复制项目、安装依赖并初始化。重开终端先回 W1 学员仓库；宿主用 `.venv/bin/python`，桌面命令只在容器执行。
+按 [贯穿项目 README](../../../实战案例/05-IP工作助手/README.md) 在独立学员仓库 `$HOME/cua-camp` 中操作，宿主机 Python 命令统一使用 `.venv/bin/python`。
 
-## 本周主文件
+## 本节主文件
 
-[贯穿项目/Dockerfile](../../../实战案例/05-IP工作助手/Dockerfile)。本周源码在学员 `lessons/ip_assistant/` 副本中编辑，不直接改课程原文件。旧扩展参考脚本保留在同目录供对照，当前必做以本页为准。
+[实战案例/05-IP工作助手/Dockerfile](../../../实战案例/05-IP工作助手/Dockerfile) 与 [project.py](../../../实战案例/05-IP工作助手/project.py)。所有修改均在学员仓库 `lessons/ip_assistant/` 副本中进行，不直接修改课程原目录。
 
 ## 运行
 
-
-
-> **构建前提示**：母本 `Dockerfile` 已同步复制 `project.py` 与 `runtime_contract.py`，而母本 `.dockerignore` 保留了教学用最小白名单（仅含 `!Dockerfile` 与 `!project.py`）。执行构建前，请先按教程在学员副本 `lessons/ip_assistant/.dockerignore` 末尾补齐 `!runtime_contract.py`。
+> **构建前提示**：母本 `Dockerfile` 同时复制 `project.py` 与 `runtime_contract.py`，而初始 `.dockerignore` 白名单仅放行了 `!Dockerfile` 与 `!project.py`。执行构建前，请先在学员副本 `lessons/ip_assistant/.dockerignore` 末尾追加 `!runtime_contract.py`。
 
 ```bash
+grep -qxF '!runtime_contract.py' lessons/ip_assistant/.dockerignore || printf '!runtime_contract.py\n' >> lessons/ip_assistant/.dockerignore
 docker build -t cua-ip-data:local lessons/ip_assistant
 ```
 
-预期：构建后按本周部署步骤在全新受限容器初始化、失败、续跑；保留版本与运行限制说明。
-
-期望失败的命令退出 1 后仍要检查输出文件或数据库；不要把后一条成功命令的退出码记到前一条。重跑产物用新的证据名，初始化用新的运行目录；审批 hash 从本次 waiting 输出取得，不填旧值。
+预期：构建退出 `0`，随后挂载专用目录 `outputs/deploy-lab:/data`，加上 `--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 256m --cpus 1 --user "$(id -u):$(id -g)"` 七组安全运行参数，用三个一次性容器依次验证初始化、注入故障退出 `1` 与跨容器无损续跑退出 `0`。
 
 ## 自主修改与验收
 
-为自己的项目加一个明确的最大运行时长，在测试进程中验证超时会停止；不得把所有系统目录挂载到容器。
+为 `lessons/ip_assistant/project.py` 的 `workflow` 增加 `--max-seconds` 与 `--simulate-delay` 超时护栏，验证超时在写盘前中止并记录 `timeout` 事件，放宽预算后续跑补齐剩余步骤；严禁把宿主机 `$HOME` 或系统根目录挂载进容器。
 
-提交：镜像构建、受限运行、跨容器续跑与数据保留。**6 周课必做**统一见 第 5 周综合作业（按个人题面提交 `evidence/patches/week5.diff`、4 小节 `evidence/week5.md` 含 AI 使用台账，并以 `grade.py --repo . --week 5` 自查）。课堂模拟、真实本地界面、HTTP 协议夹具和云模型分别注明，缺少的验证照实列出。
+**必做提交**：统一按 第 5 周综合作业 执行：若个人题面抽到 `timeout`，按题面秒数实测并在 `evidence/week5.md` 写出预测停止步骤，导出 `evidence/patches/week5.diff` 后还原 `lessons/ip_assistant/` 干净基线，配合已提交的 `outputs/v-run` 运行 `grade.py --repo . --week 5` 自查（详见 [判分说明](../../grading/README.md)）。
 
 ## 排错顺序
 
-1. 核对当前目录、项目副本、Python 路径和本周前置文件。
-2. 对照日志区分定位失败、任务身份不符、权限或内容变化、后置验证失败。
-3. 只修当前原因，以新证据运行复验；不能删除校验、关闭急停或手工修改通过状态。
+1. 核对 Docker 引擎已启动、当前账号非 `root`、`.dockerignore` 已放行 `!runtime_contract.py`。
+2. 确认挂载源目录 `outputs/deploy-lab` 已提前创建且当前用户具备写权限。
+3. 核对镜像名前后的参数顺序（Docker 容器参数在镜像名前，`--workdir /data/run ...` 在镜像名后）。
 
-技术参考：[本周官方资料](https://docs.docker.com/engine/containers/run/)。
+技术参考：[Docker Run 官方参考文档](https://docs.docker.com/engine/containers/run/)。
 
-完整受限启动、故障与续跑命令见 部署教程。
-
-> **扩展文件说明**：本目录附带的 `docker-compose.prod.yml`、`ops.sh`、`crontab`、`cua-sandbox.wsb` 为桌面/Windows 扩展运行参考模板，已统一收紧为只读根文件系统（`read_only: true`）、降权（`cap_drop: [ALL]` + `no-new-privileges`）、非 root `.venv`、`healthcheck`、`flock + timeout` 与只读映射；使用前须按自身环境固定镜像摘要与输入目录。依赖说明见 [requirements.txt](requirements.txt)。
+> **扩展文件说明**：本目录附带的 `docker-compose.prod.yml`、`ops.sh`、`crontab`、`cua-sandbox.wsb` 为图形桌面容器与 Windows 沙箱的受限部署参考模板，统一采用只读根文件系统（`read_only: true`）、权限裁剪（`cap_drop: [ALL]` + `no-new-privileges`）、非 `root`（`1000:1000`）独立虚拟环境 `/config/cua-venv`、`healthcheck` 及 `flock + timeout` 调用 `/cua-camp/assistant/project.py --workdir /config/briefings/daily-run workflow`（不传 `--yes`）。依赖说明见 [requirements.txt](requirements.txt)。

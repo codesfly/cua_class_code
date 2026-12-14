@@ -1,15 +1,14 @@
-"""W4 · 跨平台鼠键工具模块 autogui_kit —— 后续每周复用的基础件。
+"""第 02 周扩展参考 · 跨平台鼠键工具模块 autogui_kit。
 
-把「不稳定性」封装在一处：等元素出现、失败重试、跨平台修饰键、中文粘贴、
-DPI / Retina 缩放校正。业务代码 import 它就行，不用每次重写这些样板。
-从这周起，W5/W6/W7 的采集脚本都会复用本模块。
+把常见桌面兼容细节封装在一处：等图片出现、失败重试、跨平台修饰键、中文剪贴板粘贴、
+DPI / Retina 缩放校正。供本目录扩展练习与自定义桌面脚本导入复用。
 
-跑前一次性设置（详见 README）：
-  - macOS：系统设置 → 隐私与安全性 → 辅助功能，勾上跑脚本的程序，否则鼠键被静默拦截。
-  - Windows：本模块 init() 已自动开 DPI 感知，坐标才和系统一致。
-  - Linux：需 X11（W1 沙箱 compose 设 PIXELFLUX_WAYLAND=false）；中文粘贴需 apt install xclip。
+运行前一次性设置（详见同目录 README.md）：
+  - macOS：系统设置 → 隐私与安全性 → 辅助功能，勾选运行脚本的终端或编辑器，否则鼠键会被静默拦截。
+  - Windows：本模块 init() 已自动开启 DPI 感知，使坐标与系统缩放一致。
+  - Linux 容器：需 X11（课程沙箱 compose 已设 PIXELFLUX_WAYLAND=false）；中文粘贴需 apt-get install -y xclip。
 
-依赖：pyautogui、pyperclip；找图用 confidence= 需额外 pip install opencv-python。
+依赖：pyautogui、pillow、pyperclip；找图使用 confidence= 参数需额外安装 opencv-python。
 """
 from __future__ import annotations
 

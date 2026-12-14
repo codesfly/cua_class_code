@@ -1,4 +1,4 @@
-# W8 依赖说明（混合桌面到网页扩展脚本 w8_hybrid_desktop_to_web.py）
+# 第 3 周 02 依赖说明（混合桌面到网页扩展脚本 w8_hybrid_desktop_to_web.py）
 # 请在独立虚拟环境中安装：
 #   .venv/bin/python -m pip install -r requirements.txt
 #   .venv/bin/playwright install chromium

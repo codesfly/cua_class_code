@@ -1,6 +1,6 @@
-# W16 案例一源码讲解 · 文档与数据处理助理（case_docs.py）
+# 案例一源码讲解 · 文档与数据处理助理（case_docs.py）
 
-> 对应教案 W16 §1，配套代码 `配套代码/第06周/02-跨业务迁移样例/case_docs.py`。
+> 配套代码：`配套代码/第06周/02-跨业务迁移样例/case_docs.py`。
 > 读法建议：先跑一遍 `python case_docs.py --demo`，再对照这份讲解逐段看代码，
 > 每段重点说明「这段做什么、为什么这样设计、换成真实业务怎么改」。
 
@@ -14,10 +14,10 @@
 | 环节 | 函数 | 干什么 | 对应哪周 |
 |---|---|---|---|
 | 样例数据 | `make_sample_inbox` | 生成真实的 csv / xlsx / txt 文件 | — |
-| 读进来 | `READERS` 表 + 各 `read_*` | 按后缀分「有结构 / 无结构」两条路 | W2–3 文件、W5 openpyxl |
-| 挑字段 + 清洗 | `pick` / `clean_*` / `normalize_row` | 别名映射、金额日期归一 | W3 数据清洗 |
-| 无结构提取 | `extract_fake` / `extract_real` | LLM 提取（Fake 默认零 API） | W9–10 LLM 提取 |
-| 幂等 + 断点续 | `file_key` / `load_state` / `save_state` | 文件指纹 + 结果缓存 | W14/W15 稳定性 |
+| 读进来 | `READERS` 表 + 各 `read_*` | 按后缀分「有结构 / 无结构」两条路 | 第 1–2 周文件与表格 |
+| 挑字段 + 清洗 | `pick` / `clean_*` / `normalize_row` | 别名映射、金额日期归一 | 第 1–2 周数据清洗 |
+| 无结构提取 | `extract_fake` / `extract_real` | LLM 提取（Fake 默认零 API） | 第 3–4 周模型提取 |
+| 幂等 + 断点续 | `file_key` / `load_state` / `save_state` | 文件指纹 + 结果缓存 | 第 5–6 周稳定性 |
 | 出汇总 | `write_summary` | 打印明细合计，落 csv + md | — |
 
 一句话记住拆法：**有结构能直读的就别喂给大模型；批量处理必须幂等、可断点续。**
@@ -112,7 +112,7 @@ def extract_fake(text: str) -> list[dict]:
     ...
 
 def extract_real(text: str) -> list[dict]:
-    """DeepSeek JSON 提取（默认模型对齐课程技术基线 deepseek-flash）。"""
+    """DeepSeek JSON 提取（默认演示模型 deepseek-flash）。"""
     resp = OpenAI(
         api_key=os.environ["DEEPSEEK_API_KEY"],
         base_url=os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
@@ -132,7 +132,7 @@ def extract_real(text: str) -> list[dict]:
 - `extract_fake` 的规则可以留意一下：先收集全文所有日期的位置，给每个金额配
   **离它最近的日期**，用确定性规则模拟就近匹配上下文的行为，样例文本上
   结果和真模型一致。
-- 模型默认 `deepseek-flash`，环境变量 `W16_MODEL` 可换成 `课程技术基线.json` 允许的模型。
+- 模型默认 `deepseek-flash`，环境变量 `W16_MODEL` 可换成服务商当日官方计费页与个人账户可用模型列表中的兼容模型。
 
 ### 1.6 幂等 + 断点续：文件指纹 + 结果缓存（本案例的核心工程点）
 
@@ -155,7 +155,7 @@ save_state(state)                      # 每个文件保存一次状态：中途
 
 三个设计决定，分别解决三类常见问题：
 
-1. **指纹不是文件名**，而是「大小 + 修改时间」。只记名字的话，文件内容更新了也会被
+1. **指纹取「大小 + 修改时间」，不单看文件名**。只记名字的话，文件内容更新了也会被
    跳过，汇总一直是旧数据；指纹变了就重新处理。
 2. **每处理完一个文件就 `save_state` 保存一次状态文件**，不是全跑完才存。处理 100 个文件
    在第 80 个中断，账本里已有 79 个，重跑直接从第 80 个继续。
@@ -187,7 +187,7 @@ python case_docs.py --demo --reset
 [ok] 六月报销.xlsx → 直读　1 行
 [llm] 客户邮件-回款.txt → LLM 提取（FakeLLM 规则模拟）　1 行
 
-—— 汇总表（5 行）——
+=== 汇总表（5 行）===
   05-12  ¥  328.00  五月报销.csv · 直读
   05-20  ¥   96.50  五月报销.csv · 直读
   06-03  ¥  210.00  六月报销.xlsx · 直读
@@ -203,7 +203,7 @@ python case_docs.py --demo --reset
 [skip] 五月报销.csv 上次处理过（断点续跑，结果取自缓存）
 [skip] 供应商合同.txt 上次处理过（断点续跑，结果取自缓存）
 ...
-—— 汇总表（5 行）——
+=== 汇总表（5 行）===
   ...
   合计 ¥7434.50
 ```
@@ -218,13 +218,13 @@ python case_docs.py --demo
 ```text
 [ok] 五月报销.csv → 直读　2 行
 [llm] 供应商合同.txt → LLM 提取（FakeLLM 规则模拟）　1 行
-[crash] 已处理 2 个文件，模拟宕机退出——再跑一次 --demo 看断点续
+[crash] 已处理 2 个文件，模拟宕机退出，再跑一次 --demo 看断点续跑
 （第二次）
 [skip] 五月报销.csv 上次处理过（断点续跑，结果取自缓存）
 [skip] 供应商合同.txt 上次处理过（断点续跑，结果取自缓存）
 [ok] 六月报销.xlsx → 直读　1 行
 [llm] 客户邮件-回款.txt → LLM 提取（FakeLLM 规则模拟）　1 行
-—— 汇总表（5 行）——   ← 前两个文件的结果来自缓存，一行没丢
+=== 汇总表（5 行）===   ← 前两个文件的结果来自缓存，一行没丢
 ```
 
 文件内容变了会重新处理（指纹逻辑）：往 `五月报销.csv` 追加一行再跑，

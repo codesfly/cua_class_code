@@ -44,12 +44,24 @@ case "$CMD" in
     docker compose -f "$COMPOSE_FILE" logs -f --tail 100
     ;;
   run)
-    docker exec -u 1000:1000 "$CONTAINER" test -f "$APP_DIR/scripts/run_once.py"
-    docker exec -u 1000:1000 "$CONTAINER" timeout 1800 "$VENV_DIR/bin/python" "$APP_DIR/scripts/run_once.py" --only feeds
+    docker exec -u 1000:1000 "$CONTAINER" test -f "$APP_DIR/project.py"
+    docker exec -u 1000:1000 "$CONTAINER" sh -eu -c '
+      WORKDIR="/config/briefings/daily-run"
+      if [ ! -f "$WORKDIR/item.json" ]; then
+        "$1" "$2/project.py" --workdir "$WORKDIR" init
+      fi
+      exec timeout 1800 "$1" "$2/project.py" --workdir "$WORKDIR" workflow
+    ' sh "$VENV_DIR/bin/python" "$APP_DIR"
     ;;
   smoke)
-    docker exec -u 1000:1000 "$CONTAINER" test -f "$APP_DIR/scripts/run_once.py"
-    docker exec -u 1000:1000 "$CONTAINER" timeout 300 "$VENV_DIR/bin/python" "$APP_DIR/scripts/run_once.py" --fake --yes
+    docker exec -u 1000:1000 "$CONTAINER" test -f "$APP_DIR/project.py"
+    docker exec -u 1000:1000 "$CONTAINER" sh -eu -c '
+      WORKDIR="/config/briefings/smoke-run"
+      if [ ! -f "$WORKDIR/item.json" ]; then
+        "$1" "$2/project.py" --workdir "$WORKDIR" init
+      fi
+      exec timeout 300 "$1" "$2/project.py" --workdir "$WORKDIR" workflow
+    ' sh "$VENV_DIR/bin/python" "$APP_DIR"
     ;;
   *)
     usage

@@ -46,7 +46,10 @@ cp -R "$MATERIALS/实战案例/05-IP工作助手" lessons/ip_assistant
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y python3-gi python3-pyatspi gir1.2-gtk-3.0 xdotool dbus-x11
+sudo apt-get install -y python3-tk python3-venv scrot python3-gi python3-pyatspi gir1.2-gtk-3.0 xdotool dbus-x11
+test -f /config/.Xauthority || touch /config/.Xauthority
+test -x /config/cua-venv/bin/python || python3 -m venv /config/cua-venv
+/config/cua-venv/bin/python -m pip install -q pyautogui==0.9.54
 dbus-run-session -- bash
 export NO_AT_BRIDGE=0
 export GTK_MODULES=gail:atk-bridge
@@ -158,9 +161,9 @@ W8 的故障演示需在尚未完成 workflow 的运行目录进行；已完成�
 ```bash
 # 1) 本地离线创作者草稿箱仿真验证（不访问外网）
 .venv/bin/python lessons/ip_assistant/creator_draft_box.py --workdir outputs/ip-run --task REVIEW-01 --mode local-preview
-# 2) 真实账号跟练（需本机在 persistent-profile 中自行扫码登录后再执行）
-#    必须绑定本人查证卡；第一次不带 --confirm-quote 运行，工具会提示要抄第几句，读完稿再补上前 6 个字
-.venv/bin/python lessons/ip_assistant/creator_draft_box.py --workdir outputs/ip-run --task REVIEW-01 --mode persistent-profile --profile-dir "$HOME/.cua-creator-profile" --creator-url https://creator.douyin.com/creator-micro/content/post/video --save-selector 'button:has-text("存草稿")' --saved-selector 'text=草稿' --require-gb --card content/week4-cards.csv --card-id K4-1 --confirm-quote 稿件指定句前6字
+# 2) 真实账号跟练（需本机在 persistent-profile 中自行扫码登录，并先确保 package.json 含白名单国标号且已 approve）
+#    抖音视频发布页须先传 --video-file 才会挂载标题框与「暂存离开」按钮；--saved-selector 指向暂存成功提示，避免误匹配左侧栏“草稿箱”
+.venv/bin/python lessons/ip_assistant/creator_draft_box.py --workdir outputs/ip-run --task REVIEW-01 --mode persistent-profile --profile-dir "$HOME/.cua-creator-profile" --creator-url https://creator.douyin.com/creator-micro/content/post/video --video-file outputs/k4-1-douyin.mp4 --save-selector 'button:has-text("暂存离开")' --saved-selector 'text=暂存成功' --require-gb --card content/week4-cards.csv --card-id K4-1 --confirm-quote 稿件指定句前6字
 ```
 
 草稿箱门禁分四层：

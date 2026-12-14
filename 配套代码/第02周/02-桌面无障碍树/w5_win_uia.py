@@ -1,18 +1,18 @@
-"""W5 · Windows 元素级 UI 自动化 demo（uiautomation）。
+"""第 02 周扩展对照 · Windows 元素级 UI 自动化示例（uiautomation）。
 
-按 role/name 认控件，直接读写它的值——不算坐标、不截图。
-跑前：在虚拟环境执行 .venv/bin/python -m pip install -r requirements.txt；先打开记事本（Notepad），随便敲一行字。
+按 role/name 认控件，直接读写它的值，不算坐标、不截图。
+运行前准备：在虚拟环境执行 .venv/bin/python -m pip install -r requirements.txt；先打开记事本（Notepad），输入一行文字。
 
-⚠️ 版本差异：本 demo 针对**经典记事本**（窗口 ClassName=Notepad、内含 EditControl）。
-   Windows 11 的**新版记事本**（WinUI 重写）控件树不同——窗口类名与编辑控件都可能变，
-   `EditControl()` 未必命中。两条路任选其一：
-     1) 设置 → 应用 → 默认应用 里把记事本切回经典版，或装经典 Notepad；
-     2) 用 Inspect.exe（切 UI Automation 模式）现场念出新版的 ControlType/ClassName，
-        照着把下面的查找条件改掉。
-   找不到窗口不会乱点，只会提示——不会误操作，放心试。
+版本差异提示：本示例针对经典记事本（窗口 ClassName=Notepad、内含 EditControl）。
+   Windows 11 的新版记事本（WinUI 重写）控件树不同，窗口类名与编辑控件都可能变化，
+   `EditControl()` 未必命中。两种处理方式任选其一：
+     1) 设置 → 应用 → 默认应用 里把记事本切回经典版，或安装经典 Notepad；
+     2) 用 Inspect.exe（切 UI Automation 模式）查看新版的 ControlType/ClassName，
+        照着修改下面的查找条件。
+   找不到窗口不会乱点，只会提示并退出。
 
-对照工具：Inspect.exe（Windows SDK 自带）——切到 UI Automation 模式，
-悬停控件看 ControlType / Name / 可用 Pattern，代码里照着写。
+对照工具：Inspect.exe（Windows SDK 自带），切到 UI Automation 模式，
+悬停控件查看 ControlType / Name / 可用 Pattern。
 """
 from __future__ import annotations
 
@@ -46,13 +46,13 @@ def main() -> int:
 
     win = find_notepad(auto)
     if win is None:
-        print("没找到记事本窗口——先打开记事本再跑。")
+        print("没找到记事本窗口：请先打开记事本再运行。")
         print("若是 Win11 新版记事本仍找不到：切回经典版，或用 Inspect.exe 重新确认控件（见文件头说明）。")
         return 1
 
     edit = win.EditControl()                       # 窗口里第一个编辑框控件（经典记事本）
     if not edit.Exists(maxSearchSeconds=2):
-        print("找到窗口但没认到编辑框——多半是 Win11 新版记事本（控件是 Document/RichEdit）。")
+        print("找到窗口但没认到编辑框：常见于 Win11 新版记事本（控件是 Document/RichEdit）。")
         print("用 Inspect.exe 念出真实 ControlType，把这行 EditControl() 换成对应控件。")
         return 1
     value_pattern = edit.GetValuePattern()
@@ -68,8 +68,8 @@ def main() -> int:
     after_pattern = edit.GetValuePattern()
     print("已写入。再读一次：", repr(after_pattern.Value if after_pattern else None))
 
-    # 判断点：Excel 单元格用 UIA 元素树又慢又脆，那种场景该走 win32com / openpyxl。
-    # 元素方案是工具不是信仰——原生文本控件用它，表格数据用 API。
+    # 判断点：Excel 单元格用 UIA 元素树既慢又脆弱，那种场景优先走 win32com / openpyxl。
+    # 原生文本控件适合用无障碍树，批量表格数据优先走文件或接口。
     return 0
 
 

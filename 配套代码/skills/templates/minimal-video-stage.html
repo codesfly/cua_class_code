@@ -194,7 +194,7 @@
       } else if (sc.end < 6.0 && exitRemain < exitDur) {
         const p = easeInPow4(clamp01(1 - exitRemain / exitDur));
         offsetX = -p * 220;
-        scaleVal = 1.0 - 0.04 * p;
+        scaleVal = 1.0 + 0.06 * p;
         blurPx = p * 16;
       }
       card.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0) scale(${scaleVal.toFixed(4)})`;

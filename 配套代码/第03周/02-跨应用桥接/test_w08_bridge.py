@@ -1,4 +1,4 @@
-"""W08 离线单元测试：w8_hybrid_desktop_to_web.py 路径穿越封堵、损坏 JSON 保护与隔离续跑。"""
+"""第 3 周 02 离线单元测试：w8_hybrid_desktop_to_web.py 路径穿越封堵、损坏 JSON 保护与隔离续跑。"""
 from __future__ import annotations
 
 import importlib.util

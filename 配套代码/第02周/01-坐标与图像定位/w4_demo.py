@@ -1,5 +1,7 @@
-# w4_demo.py —— 用 autogui_kit 演示「等待 → 重试点击 → 中文粘贴」
-# 在 W1 沙箱桌面的终端里跑：python3 w4_demo.py，然后 2 秒内把焦点切到一个文本窗口
+# w4_demo.py：用 autogui_kit 演示「等待 → 重试点击 → 中文粘贴」
+# 在隔离桌面容器终端运行（首次需执行 sudo apt-get install -y xclip 与 /config/cua-venv/bin/python -m pip install pyautogui==0.9.54 pillow pyperclip）：
+#   /config/cua-venv/bin/python w4_demo.py
+# 运行后 2 秒内把焦点切到一个文本窗口
 import time
 
 import autogui_kit as kit
@@ -16,7 +18,7 @@ def main():
     #    这里故意用一张不存在的图，演示「找不到也不会崩、会重试后返回 False」：
     ok = kit.click_image("save_btn.png", timeout=3, retries=1)
     print("点击 save_btn.png：",
-          "成功" if ok else "没找到（正常——这是演示重试兜底，换成你的真实按钮图即可）")
+          "成功" if ok else "没找到（正常：这是演示重试兜底，换成你的真实按钮图即可）")
 
 
 if __name__ == "__main__":

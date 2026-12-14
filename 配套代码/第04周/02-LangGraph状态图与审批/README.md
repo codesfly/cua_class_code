@@ -1,40 +1,38 @@
-# W11 · 状态图、人工审批与恢复 · 配套实操
+# 第 4 周 · LangGraph 状态图、人工审批与恢复 · 配套实操
 
-> 对应 6 周课第 4 周（05 节），主线作业见 第 4 周综合作业。能力主线：审批针对特定内容和任务，跨进程恢复后也不能重复执行。
+> 对应第 4 周第 05 节，主线作业见 第 4 周综合作业。能力主线：审批针对特定内容摘要和任务编号，跨进程恢复后也不能重复执行副作用。
 
 ## 前置与运行位置
 
-完成 workflow 得到 package；依赖 LangGraph 与 SQLite 检查点包。
+已运行 `workflow` 生成 `package.json`；宿主机 `.venv` 已安装 `langgraph` 与 `langgraph-checkpoint-sqlite`。
 
-按 [贯穿项目 README](../../../实战案例/05-IP工作助手/README.md) 首次复制项目、安装依赖并初始化。重开终端先回 W1 学员仓库；宿主用 `.venv/bin/python`，桌面命令只在容器执行。
+按 [贯穿项目 README](../../../实战案例/05-IP工作助手/README.md) 首次复制项目、安装依赖并初始化。重开终端先回第 1 周建立的学员仓库 `$HOME/cua-camp`；宿主机脚本使用 `.venv/bin/python`，桌面命令只在隔离桌面容器执行。
 
 ## 本周主文件
 
-[贯穿项目/graph_review.py](../../../实战案例/05-IP工作助手/graph_review.py)。本周源码在学员 `lessons/ip_assistant/` 副本中编辑，不直接改课程原文件。旧扩展参考脚本保留在同目录供对照，当前必做以本页为准。
+[贯穿项目/graph_review.py](../../../实战案例/05-IP工作助手/graph_review.py)。日常实验在学员仓库 `lessons/ip_assistant/` 副本上运行，不直接修改课程母本文件；同目录 `w11_agent_graph.py` 保留作分级语义审批与幂等台账扩展参考。
 
 ## 运行
-
-
 
 ```bash
 .venv/bin/python lessons/ip_assistant/graph_review.py --workdir outputs/ip-run --task REVIEW-01
 .venv/bin/python lessons/ip_assistant/project.py --workdir outputs/ip-run status
 ```
 
-预期：第一条打印 waiting 与 hash；按项目 README 在新终端审核恢复。批准有一条本地收据，拒绝没有；错 hash、改内容、未知或重复恢复停止。
+预期：第一条打印 `waiting` 与 64 位 SHA-256 `hash` 后退出；在新终端核对 `package.json` 原文并带上该 `hash` 恢复审批。批准后写入唯一一条本地 `receipts` 收据，拒绝则不写收据；错 `hash`、改动 `package.json` 内容、未知任务或重复恢复均报错退出 `1`。
 
-期望失败的命令退出 1 后仍要检查输出文件或数据库；不要把后一条成功命令的退出码记到前一条。重跑产物用新的证据名，初始化用新的运行目录；审批 hash 从本次 waiting 输出取得，不填旧值。
+预期失败的命令退出 `1` 后仍要检查数据库记录；不要把后一条查询命令的退出码 `0` 记混到拦截命令上。每次审批的 `hash` 均从当次 `waiting` 输出取得，不填旧值。
 
 ## 自主修改与验收
 
-为第二个任务选择 reject，比较数据库里的审批和收据；模拟内容变动后保留拒绝旧摘要的证据。
+为第二个任务选择 `reject` 拒绝，对比 `approval` 与 `receipts` 两张表的差异；为第三个任务发起等待后临时修改 `package.json`，保留旧摘要审批被拒的记录并用备份原样还原。
 
-提交：跨进程暂停恢复、批准/拒绝、过期与重复保护。**6 周课必做**统一见 第 4 周综合作业（按个人题面完成三分支审批并提交 `outputs/v-run/approval.sqlite` 与 4 小节 `evidence/week4.md` 含 AI 使用台账，并以 `grade.py --repo . --week 4` 自查）。课堂模拟、真实本地界面、HTTP 协议夹具和云模型分别注明，缺少的验证照实列出。
+提交要求统一见 第 4 周综合作业：按个人题面在 `outputs/v-run` 完成 `approve`、`reject`、`stale` 三分支审批（测完 `stale` 后将 `outputs/v-run/package.json` 还原），用精确路径一并提交 `outputs/v-run/item.json`、`outputs/v-run/run.json`、`outputs/v-run/package.json` 与 `outputs/v-run/approval.sqlite`，配合自写 `my_agent.py`、本周 3 张查证卡 `content/week4-cards.csv` 和 4 小节 `evidence/week4.md`（含 AI 使用台账），运行 `grade.py --repo . --week 4` 自查。
 
 ## 排错顺序
 
 1. 核对当前目录、项目副本、Python 路径和本周前置文件。
 2. 对照日志区分定位失败、任务身份不符、权限或内容变化、后置验证失败。
-3. 只修当前原因，以新证据运行复验；不能删除校验、关闭急停或手工修改通过状态。
+3. 只修当前原因，以新运行结果复验；不能删除校验、关闭急停或手工修改通过状态。
 
-技术参考：[本周官方资料](https://docs.langchain.com/oss/python/langgraph/interrupts)。
+技术参考：[LangGraph Interrupts 官方文档](https://docs.langchain.com/oss/python/langgraph/interrupts)。

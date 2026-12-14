@@ -1,10 +1,10 @@
-"""W16 · 案例二：个人内容生产流水线（完整实现）—— 采集选题 → 打分 → 起草 → 去 AI 味 → 排版 → 存草稿 → 人工审 → 发。
+"""第 6 周 · 案例二：个人内容生产流水线（完整实现）：采集选题 → 打分 → 起草 → 去 AI 味 → 排版 → 存草稿 → 人工审 → 发。
 
 方法卡（照着拆你自己的场景）：
-  ① 流水线拆成独立环节，每个环节一个函数：采集（W6/W7 的活）→ 选题打分（可解释的
-     规则，不靠感觉）→ LLM 起草（W10）→ 去 AI 味 → 排版 → 存草稿。
-  ② **发布是外向、不可逆动作 = 总是审批**（W11 分级审批的 ALWAYS 档）：Agent 只做到
-     存草稿，最后一下让人点；没人在场（EOF）一律不发——fail-closed。
+  ① 流水线拆成独立环节，每个环节一个函数：采集 → 选题打分（可解释的
+     规则，不靠感觉）→ LLM 起草 → 去 AI 味 → 排版 → 存草稿。
+  ② **发布属于对外不可逆动作，必须经过人工审批**：Agent 只做到
+     存草稿，最后一步由人确认；无人值守（EOF）一律不发（fail-closed）。
 
 跑法：
   python case_content.py --demo                    # 全流水线走一遍，审核时问你 y/N
@@ -37,7 +37,7 @@ import xml.etree.ElementTree as ET
 WORK = Path(tempfile.gettempdir()) / "w16_content_demo"
 DRAFTS = WORK / "草稿箱"
 PUBLISHED = WORK / "已发布"
-LEDGER = WORK / "发布台账.jsonl"     # 发过什么、什么时候发的——外向动作必须留账（W15 轨迹的习惯）
+LEDGER = WORK / "发布台账.jsonl"     # 发过什么、什么时候发的：外向动作必须留账
 MAX_FEED_BYTES = 2 * 1024 * 1024     # 单次 RSS/Atom 拉取体积上限 2MB
 
 # 账号方向关键词：选题打分的「方向匹配」项按它算（换成你自己的方向）。
@@ -106,7 +106,7 @@ def pick_topic(candidates: list[dict]) -> str:
     """全部候选打分排序，取最高分；打印评分表让「为什么是它」一目了然。"""
     ranked = sorted(((score_topic(c), c) for c in candidates),
                     key=lambda x: x[0][0], reverse=True)
-    print("—— 选题评分（方向 50% + 热度 30% + 新鲜度 20%）——")
+    print("=== 选题评分（方向 50% + 热度 30% + 新鲜度 20%）===")
     for (total, detail), c in ranked:
         print(f"  {total:5.1f}  {c['title']}（{c['source']}｜{detail}）")
     winner = ranked[0][1]
@@ -137,7 +137,7 @@ def draft_fake(topic: str) -> str:
 
 
 def draft_real(topic: str) -> str:
-    """DeepSeek 起草（默认模型对齐课程技术基线 deepseek-flash）。"""
+    """DeepSeek 起草（默认演示模型 deepseek-flash）。"""
     from openai import OpenAI
 
     client = OpenAI(
@@ -169,7 +169,7 @@ AI_PATTERNS: list[tuple[str, str, str]] = [
 
 
 def de_ai_polish(text: str) -> str:
-    """逐条模式清洗，命中的都打印出来——学员能看见「洗掉了什么、为什么」。"""
+    """逐条模式清洗，命中的都打印出来，方便核对洗掉了什么、为什么。"""
     fixes = 0
     for pattern, repl, why in AI_PATTERNS:
         text, n = re.subn(pattern, repl, text)
@@ -210,7 +210,7 @@ def save_draft(content: str) -> Path:
 
 def review_gate(path: Path, content: str) -> bool:
     """摆出草稿给人看，等一个明确的 y；其它一切（n、回车、EOF）都是「不发」。"""
-    print("\n—— 草稿预览（前 8 行）——")
+    print("\n=== 草稿预览（前 8 行）===")
     for line in content.splitlines()[:8]:
         print(f"  │ {line}")
     print(f"  └ 全文：{path}")
@@ -238,7 +238,7 @@ def publish(path: Path) -> None:
 # ── 主流程 ────────────────────────────────────────────────────────────
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="W16 案例二：个人内容生产流水线")
+    parser = argparse.ArgumentParser(description="案例二：个人内容生产流水线")
     parser.add_argument("--demo", action="store_true", help="全流水线走一遍（默认 FakeLLM）")
     parser.add_argument("--feed", help="真 RSS/Atom 源地址（仅支持 http/https）")
     parser.add_argument("--topic", help="直接指定选题，跳过采集打分")
@@ -265,7 +265,7 @@ def main(argv=None) -> int:
             try:
                 candidates = fetch_feed(args.feed) or candidates
                 print(f"[fetch] 从 {args.feed} 取到 {len(candidates)} 条候选")
-            except Exception as exc:  # noqa: BLE001 —— 采集失败退内置样例，流水线不断
+            except Exception as exc:  # noqa: BLE001  # 采集失败退内置样例，流水线不断
                 print(f"[warn] 拉取 RSS 失败（{exc}），退回内置样例候选")
         topic = pick_topic(candidates)
 
@@ -278,7 +278,7 @@ def main(argv=None) -> int:
     if review_gate(path, path.read_text(encoding="utf-8")):
         publish(path)
     else:
-        print("[hold] 未发布，草稿保留——拒绝也是合法结果，Agent 不越权硬发")
+        print("[hold] 未发布，草稿保留：人工拒绝属于正常结果，Agent 不越权发送")
     return 0
 
 

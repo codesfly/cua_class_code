@@ -1,4 +1,4 @@
-# W7 依赖 · 浏览器反检测与稳定性（选修扩展）
+# 第 3 周选修依赖 · 浏览器反检测与稳定性（选修扩展）
 # 主线贯穿项目 network_lab.py 仅使用 Python 3.10+ 标准库，无需安装以下依赖。
 # 如需体验选修反检测脚本，请在独立虚拟环境中安装：
 #   .venv/bin/python -m pip install -r requirements.txt

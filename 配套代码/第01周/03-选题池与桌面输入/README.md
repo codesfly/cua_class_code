@@ -1,6 +1,6 @@
-# W3 · 选题池防重、口播稿检查与 TTS 读音转写
+# 03 · 选题池防重、口播稿检查与 TTS 读音转写
 
-> 对应 6 周课第 1 周（05–06 节），主线作业见 第 1 周综合作业。沿用 [W2](../02-作品数据筛选/README.md) 的 `outputs/selected.json`，在 W1 建立的学员仓库运行。
+> 对应 6 周课第 1 周（05–06 节）。沿用 [02 作品数据筛选](../02-作品数据筛选/README.md) 的 `outputs/selected.json`，在 `01` 建立的学员仓库运行。
 
 ## 1. 从作品到选题池（幂等防重与独占导出）
 
@@ -54,6 +54,6 @@ cd "$HOME/cua-camp"
 
 ## 验收与参考
 
-**6 周课必做提交**统一按 第 1 周综合作业 执行：用个人题面跑通 `works.py`、`topics.py` 与 `publish_check.py`（产出 `evidence/artifacts/week1/script_gate.json`、`redline_block.json` 及 `outputs/v/script.tts.txt`）、交 3 张真实锚点查证卡、整理不超过一页的 4 小节 `evidence/week1.md`（实际环境 / 失败与修复 / 自主修改 / AI 使用台账），并用 `.venv/bin/python "$MATERIALS/配套代码/grading/grade.py" --repo . --week 1` 本地自查。
+**必做提交**统一按第 1 周个人题面执行：用个人题面参数跑通 `works.py`、`works_kw.py`、`topics.py` 与 `publish_check.py`（产出 `evidence/artifacts/week1/script_gate.json`、`redline_block.json` 及 `outputs/v/script.tts.txt`）、交 3 张真实锚点查证卡、整理不超过一页的 4 小节 `evidence/week1.md`（实际环境 / 失败与修复 / 自主修改 / AI 使用台账），并用 `.venv/bin/python "$MATERIALS/配套代码/grading/grade.py" --repo . --week 1` 本地自查。
 
-原容器桌面独立练习脚本 `lab_input.py` 保留在目录中供有兴趣的同学选做；正式原生桌面坐标与控件树实验统一在第 2 周容器沙箱内进行。
+原容器桌面独立练习脚本 `lab_input.py` 保留在目录中供第 2 周启动容器沙箱后选做体验；正式原生桌面坐标与控件树实验统一在第 2 周容器沙箱内进行。

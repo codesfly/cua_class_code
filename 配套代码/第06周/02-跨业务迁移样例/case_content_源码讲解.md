@@ -1,6 +1,6 @@
-# W16 案例二源码讲解 · 个人内容生产流水线（case_content.py）
+# 案例二源码讲解 · 个人内容生产流水线（case_content.py）
 
-> 对应教案 W16 §3，配套代码 `配套代码/第06周/02-跨业务迁移样例/case_content.py`。
+> 配套代码：`配套代码/第06周/02-跨业务迁移样例/case_content.py`。
 > 读法建议：先跑 `python case_content.py --demo`（审核时按 `n` 也行），
 > 再对着这份讲解逐段读代码。
 
@@ -11,14 +11,14 @@
 
 | 环节 | 函数 | 干什么 | 对应哪周 |
 |---|---|---|---|
-| ① 采集选题 | `SAMPLE_CANDIDATES` / `fetch_feed` | 内置样例 + 可选真 RSS | W6/W7 采集 |
+| ① 采集选题 | `SAMPLE_CANDIDATES` / `fetch_feed` | 内置样例 + 可选真 RSS | 第 2–3 周采集 |
 | ② 选题打分 | `score_topic` / `pick_topic` | 可解释的加权评分 | — |
-| ③ LLM 起草 | `draft_fake` / `draft_real` | Fake 默认零 API / DeepSeek | W10 |
-| ④ 去 AI 味 | `de_ai_polish` | 规则清洗高频 AI 味模式 | — |
+| ③ LLM 起草 | `draft_fake` / `draft_real` | Fake 默认零 API / DeepSeek | 第 3–4 周起草 |
+| ④ 去 AI 味 | `de_ai_polish` | 规则清洗高频 AI 味模式 | 第 1、3 周文风规则 |
 | ⑤ 排版 + AI 标识 | `layout` | front matter + 合规标识 | — |
 | ⑥ 存草稿 | `save_draft` | 自增编号、不覆盖 | — |
-| ⑦ 人工审核闸 | `review_gate` | 发布 = 总是审批；EOF fail-closed | W11 审批闸 |
-| ⑧ 发布 + 台账 | `publish` | 挪目录 + 留痕 | W15 轨迹习惯 |
+| ⑦ 人工审核闸 | `review_gate` | 发布 = 总是审批；EOF fail-closed | 第 4 周审批锁 |
+| ⑧ 发布 + 台账 | `publish` | 挪目录 + 留痕 | 第 6 周轨迹记录 |
 
 一句话记住拆法：**流水线每个环节独立成函数；发布是外向不可逆动作，总是审批。**
 
@@ -42,7 +42,7 @@ def fetch_feed(url: str) -> list[dict]:
 - RSS 里没有「热度」字段，`heat` 记 `None`，打分时按中位数处理；拿不到发布时间就记
   0 天。**拿不到的数据如实标「不知道」，不要编一个数出来**，否则编出来的热度会把打分带偏。
 - 主流程里 `fetch_feed` 失败（断网、地址错）会 `[warn]` 后退回内置样例：采集环节
-  出错不应把整条流水线拖停（W14 失败隔离的习惯）。
+  出错不应把整条流水线拖停（失败隔离习惯）。
 - 真实版升级方向：换成 W6 Playwright 抓热榜页（热度、时间都能拿全）、或接多个
   订阅源合并候选。
 
@@ -164,7 +164,7 @@ def publish(path: Path) -> None:
         f.write(json.dumps({"time": ..., "file": target.name}, ...) + "\n")
 ```
 
-- 样板的「发布」= 挪进 `已发布/` + 台账记一笔（jsonl 追加，W15 轨迹的习惯）：
+- 样板的「发布」= 挪进 `已发布/` + 台账记一笔（jsonl 追加，脱敏轨迹记录习惯）：
   发过什么、什么时候发的，出问题能查。
 - 真实版把 `shutil.move` 换成平台动作，注释里给了三条路：公众号草稿箱 API
   （平台后台还有一道人工群发闸）、自有博客 git push、无接口平台走 W6 Playwright
@@ -179,7 +179,7 @@ python case_content.py --demo --reset
 ```
 
 ```text
-—— 选题评分（方向 50% + 热度 30% + 新鲜度 20%）——
+=== 选题评分（方向 50% + 热度 30% + 新鲜度 20%）===
    72.6  Agent 把我一天的报销单全处理完了（样例·科技热榜｜方向 50 · 热度 92 · 新鲜 100）
    46.4  三款降噪耳机横评（样例·数码榜｜方向 0 · 热度 88 · 新鲜 100）
    40.5  用自动化脚本管住我的浏览器标签页（样例·社区周刊｜方向 50 · 热度 45 · 新鲜 10）
@@ -192,7 +192,7 @@ python case_content.py --demo --reset
     [polish] 洗掉 1 处：空话词「不难发现」
 [ok] 已存草稿：/tmp/w16_content_demo/草稿箱/draft-001.md
 
-—— 草稿预览（前 8 行）——
+=== 草稿预览（前 8 行）===
   │ ---
   │ title: Agent 把我一天的报销单全处理完了
   ...
@@ -207,7 +207,7 @@ printf "n\n" | python case_content.py --demo
 ```
 
 ```text
-[人工审核] 确认发布这篇草稿吗？[y/N] [hold] 未发布，草稿保留——拒绝也是合法结果，Agent 不越权硬发
+[人工审核] 确认发布这篇草稿吗？[y/N] [hold] 未发布，草稿保留：人工拒绝属于正常结果，Agent 不越权发送
 ```
 
 无人值守路（EOF → fail-closed）：

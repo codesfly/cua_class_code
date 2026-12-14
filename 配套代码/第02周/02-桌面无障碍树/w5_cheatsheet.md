@@ -1,4 +1,4 @@
-# W5 语法速查 · 元素级 UI 自动化（三平台）
+# 第 02 周速查 · 桌面无障碍树（三平台对照）
 
 无障碍树三件事在三平台只是换个叫法，先记这张对照表，再看各平台最小定位片段。
 
@@ -29,7 +29,7 @@ import atomacos
 app = atomacos.getAppRefByBundleId("com.apple.Notes")
 ta = app.windows()[0].findAllR(AXRole="AXTextArea")   # 递归找文本区
 print(ta[0].AXValue)                                   # 读 AXValue
-# 前置：辅助功能里授权运行脚本的程序（和 W4 同一个开关）
+# 前置：辅助功能里授权运行脚本的程序（与坐标键鼠脚本共用同一个开关）
 
 # ── Linux：dogtail（沙箱 + AT-SPI 总线）──────────────────
 from dogtail.tree import root
@@ -37,7 +37,7 @@ app = root.application("xpad")
 nodes = app.findChildren(lambda n: n.roleName == "text")
 print([n.text for n in nodes])                 # 读便签文字
 
-# ── 元素优先 + 视觉兜底（复用 W4 的 autogui_kit 当 fallback）──
+# ── 元素优先 + 视觉兜底（元素不可读时再回退到截图找图）──
 import time
 def read_robust(by_element, by_vision, timeout=8):
     end = time.time() + timeout
@@ -49,7 +49,7 @@ def read_robust(by_element, by_vision, timeout=8):
         except Exception:
             pass
         time.sleep(0.5)
-    return by_vision()                          # 元素拿不到 → 退回 W4 截图路
+    return by_vision()                          # 元素拿不到 → 退回截图模板定位
 ```
 
 ## 视觉 vs 元素 vs API 怎么选
@@ -57,6 +57,6 @@ def read_robust(by_element, by_vision, timeout=8):
 | 情况 | 选哪条 | 原因 |
 |---|---|---|
 | 原生控件、要读准内容 | 元素 | 准、稳、不受缩放影响 |
-| 自绘 / 游戏 / 控件树空一片 | 视觉（W4） | 无障碍树读不到，只能看像素 |
+| 自绘 / 游戏 / 控件树空一片 | 视觉（坐标与图像定位） | 无障碍树读不到，只能看像素 |
 | 表格批量数据（Excel） | API（win32com / openpyxl） | 元素树太碎，有接口就别绕 |
 | 又要稳又怕偶发拿不到 | 元素为主 + 视觉兜底 | 元素失败时回退，整体更稳 |

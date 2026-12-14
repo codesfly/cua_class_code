@@ -1,9 +1,9 @@
-"""W16 · 案例一：文档与数据处理助理（完整实现）—— 读进来 → 挑字段 → 清洗合并 → 出汇总。
+"""第 6 周 · 案例一：文档与数据处理助理（完整实现）：读进来 → 挑字段 → 清洗合并 → 出汇总。
 
 方法卡（照着拆你自己的场景）：
-  ① 判断和 W8 一模一样：**有结构能直读的就别喂给大模型**——csv 用内置 csv 模块、
-     Excel 用 openpyxl、结构化 PDF 直接解析；没结构、要理解的才走 LLM 提取。省钱又稳。
-  ② 批量处理要**幂等 + 原子写文件 + 可断点续**（W14/W15）：每处理完一个文件就原子写入
+  ① 核心判断：**有结构能直读的就别喂给大模型**，csv 用内置 csv 模块、
+     Excel 用 openpyxl、结构化 PDF 直接解析；没结构、要理解的才走 LLM 提取，省钱且结果确定。
+  ② 批量处理要**幂等 + 原子写文件 + 可断点续**：每处理完一个文件就原子写入
      「文件指纹 + 提取结果」，重跑时处理过的直接跳过、结果从缓存取回，汇总表一行不缺。
   ③ `--inbox` 自动与 `--demo` 隔离独立工作目录，避免把个人文件与 demo 缓存混在一起。
 
@@ -102,7 +102,7 @@ def make_sample_inbox(inbox_dir: Path = INBOX) -> None:
 # ── ② 读进来：按「有没有结构」分两条路 ──────────────────────────────
 
 class SkipFile(Exception):
-    """这个文件本轮处理不了（缺依赖 / 不认识的格式）——跳过并说明，不拖垮整批。"""
+    """这个文件本轮处理不了（缺依赖 / 不认识的格式）：跳过并说明，不拖垮整批。"""
 
 
 def read_csv_rows(path: Path) -> list[dict]:
@@ -212,7 +212,7 @@ EXTRACT_SYSTEM = (
 
 
 def extract_fake(text: str) -> list[dict]:
-    """FakeLLM：用规则模拟「LLM 提取」的输入输出契约——课堂零 API 可跑，结果可预期。"""
+    """FakeLLM：用规则模拟「LLM 提取」的输入输出契约，课堂零 API 可跑，结果可预期。"""
     dates = [(d.start(), d.group()) for d in re.finditer(r"\d{4}-\d{2}-\d{2}", text)]
     rows = []
     for m in re.finditer(r"(?:人民币\s*)?([\d,]+(?:\.\d+)?)\s*元", text):
@@ -222,7 +222,7 @@ def extract_fake(text: str) -> list[dict]:
 
 
 def extract_real(text: str) -> list[dict]:
-    """DeepSeek JSON 提取（默认模型对齐课程技术基线 deepseek-flash）。"""
+    """DeepSeek JSON 提取（默认演示模型 deepseek-flash）。"""
     from openai import OpenAI
 
     client = OpenAI(
@@ -323,7 +323,7 @@ def process_inbox(
         all_rows += rows
         handled += 1
         if crash_after is not None and handled >= crash_after:
-            print(f"[crash] 已处理 {handled} 个文件，模拟宕机退出——再跑一次看断点续")
+            print(f"[crash] 已处理 {handled} 个文件，模拟宕机退出，再跑一次看断点续跑")
             raise SystemExit(1)
     return all_rows
 
@@ -331,7 +331,7 @@ def process_inbox(
 def write_summary(rows: list[dict], *, out_dir: Path = OUT) -> None:
     """出汇总：按 YYYY-MM-DD 排序打印明细与合计，同时落 csv 和 md。"""
     rows = sorted(rows, key=lambda r: r["日期"])
-    print(f"\n—— 汇总表（{len(rows)} 行）——")
+    print(f"\n=== 汇总表（{len(rows)} 行）===")
     for r in rows:
         print(f"  {r['日期']}  ¥{r['金额']:>8.2f}  {r['来源']} · {r['方式']}")
     total = sum(r["金额"] for r in rows)
@@ -350,7 +350,7 @@ def write_summary(rows: list[dict], *, out_dir: Path = OUT) -> None:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="W16 案例一：文档与数据处理助理")
+    parser = argparse.ArgumentParser(description="案例一：文档与数据处理助理")
     parser.add_argument("--demo", action="store_true", help="生成样例收件箱并跑一轮")
     parser.add_argument("--inbox", type=Path, help="处理你自己的文件夹（独立工作目录，不与 demo 混用）")
     parser.add_argument("--workdir", type=Path, help="显式指定状态与汇总输出目录")

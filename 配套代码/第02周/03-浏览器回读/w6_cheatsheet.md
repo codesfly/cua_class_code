@@ -1,4 +1,4 @@
-# W6 语法速查 · Playwright + Browser-use
+# 第 02 周速查 · Playwright 定位器与 Browser-use 对照
 
 手写 Playwright（精确控制）+ 会话复用 + Browser-use（AI 增强），各留最小片段。
 
@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page = browser.new_page()
     page.goto("https://example.com")
 
-    page.get_by_role("link", name="More information").click()  # 按 role+name（同 W5 思路）
+    page.get_by_role("link", name="More information").click()  # 按 role+name 定位（与桌面无障碍树一致）
     page.get_by_label("账号").fill("demo-cua@qq.com")           # 按标签填
     page.get_by_text("登录").click()                            # 按可见文字
     print(page.title())

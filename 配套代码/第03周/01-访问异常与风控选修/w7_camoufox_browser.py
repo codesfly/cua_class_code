@@ -1,4 +1,4 @@
-"""W7 · Camoufox demo —— 浏览器层内核级反检测。
+"""第 3 周选修 · Camoufox 演示：浏览器层内核级特征对照。
 
 要渲染、要交互时还得开浏览器。Playwright Stealth 在 JS 层打补丁、会失效（尤其 Firefox）；
 Camoufox 是开源重编译的 Firefox，从 C++ 内核改指纹，包了 Playwright 的 API，用法接近。

@@ -1,11 +1,11 @@
-"""W6 · Browser-use demo —— 把任务交给 AI 自己找。
+"""第 02 周扩展对照 · Browser-use 示例：把页面探索交给 AI 模型规划。
 
-灵活、省事，但慢、按次花钱、偶尔跑歪。和 w6_playwright_manual.py 是同一类任务，
-拿来对比「手写 vs AI 增强」。
+灵活、适合未知页面，但耗时更长、按次消耗 token、存在跑偏可能。
+与 w6_playwright_manual.py 对应同一类任务，用来对照「确定性脚本 vs AI 规划」。
 
-⚠️ 版本快：本例按 2026-07-16 的 0.13.4 文档核验。跑前用
-   `.venv/bin/python -m pip show browser-use` 确认版本，并对照官方 Supported Models 页面。
-跑前：
+版本提示：本例按 0.13.4 接口核验。运行前可用
+   `.venv/bin/python -m pip show browser-use` 确认版本，并对照官方 Supported Models 文档。
+运行前准备：
   .venv/bin/python -m pip install -r requirements.txt
   在项目根目录 .env 写入 DEEPSEEK_API_KEY=sk-...，或在终端 export DEEPSEEK_API_KEY=sk-...
 """
@@ -43,8 +43,8 @@ async def run_agent() -> int:
     # max_steps 一定要给：否则它可能反复试错耗 token
     result = await agent.run(max_steps=15)
 
-    # 跑完把 AI 最终拿到的结果打出来，和手写版的 print(page.title()) 对照——
-    # 否则「跑了一通什么都没看到」。版本升级后若接口变化，以官方文档为准。
+    # 运行完把 AI 最终返回的结果打印出来，与手写版的 print(page.title()) 对照。
+    # 版本升级后若接口变化，以官方文档为准。
     print("AI 最终结果：", result.final_result())
     return 0
 

@@ -1,5 +1,6 @@
-# 作业1：用 autogui_kit 写一个「等按钮出现 → 重试点击 → 粘贴中文」的脚本
-# 在 W1 沙箱桌面终端跑：python3 w4_homework.py（先准备一张目标按钮图 target_btn.png）
+# 扩展练习：用 autogui_kit 写一个「等按钮出现 → 重试点击 → 粘贴中文」的脚本
+# 在隔离桌面容器终端运行（先准备当前屏幕缩放下的按钮截图 target_btn.png，并确认已装 xclip 与 pyperclip）：
+#   /config/cua-venv/bin/python w4_homework.py
 import time
 
 import autogui_kit as kit
@@ -17,7 +18,7 @@ def main():
         #         把中文粘进输入框（验证 write 不支持中文、paste 能行）
         pass
     else:
-        print("没找到按钮——检查 target_btn.png 是不是在当前屏幕 / 缩放下截的。")
+        print("没找到按钮：请检查 target_btn.png 是否在当前屏幕与缩放比例下截取。")
 
     print("完成：点击", "成功" if ok else "失败")
 

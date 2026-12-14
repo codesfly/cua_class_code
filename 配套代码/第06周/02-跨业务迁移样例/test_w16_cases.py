@@ -22,6 +22,7 @@ docs_mod = _load("case_docs")
 content_mod = _load("case_content")
 messages_mod = _load("case_messages")
 migration_mod = _load("case_doc001_migration")
+kb_demo_mod = _load("knowledge_lib_demo")
 
 
 def test_ambiguity_eof_fails_closed(monkeypatch):
@@ -179,3 +180,63 @@ def test_industry_migration_edge_cases_and_full_demo(tmp_path):
     bad_date_out = tmp_path / "bad_date" / "result.json"
     assert migration_mod.main(["--input", str(bad_date_bid), "--output", str(bad_date_out)]) == 1
     assert not bad_date_out.exists()
+
+
+def test_knowledge_lib_demo_traceable_and_guards(tmp_path):
+    assert kb_demo_mod.main(["--demo"]) == 0
+    db = kb_demo_mod.init_kb(tmp_path / "test_kb.sqlite")
+    try:
+        res1 = kb_demo_mod.ingest_transcript(
+            db,
+            work_id="T-P001",
+            domain="ip",
+            source_tier="PRIMARY",
+            raw_text_full="十八幺八六酱油标准",
+            segments=[{"start": 3.0, "end": 7.5, "text": "十八幺八六酱油标准", "errata": "GB/T 18186"}],
+            sampling_limitations="已核原件；N=1；已登录；示例",
+            for_formal_conclusion=True,
+        )
+        assert res1["inserted"] == 1
+        # 同一原件重复导入应幂等不增行
+        res2 = kb_demo_mod.ingest_transcript(
+            db,
+            work_id="T-P001",
+            domain="ip",
+            source_tier="PRIMARY",
+            raw_text_full="十八幺八六酱油标准",
+            segments=[{"start": 3.0, "end": 7.5, "text": "十八幺八六酱油标准", "errata": "GB/T 18186"}],
+            sampling_limitations="已核原件；N=1；已登录；示例",
+        )
+        assert res2["inserted"] == 0
+
+        # 篡改封存原件必须抛错拦截
+        with pytest.raises(ValueError, match="哈希冲突"):
+            kb_demo_mod.ingest_transcript(
+                db,
+                work_id="T-P001",
+                domain="ip",
+                source_tier="PRIMARY",
+                raw_text_full="被改动的转写原文",
+                segments=[],
+                sampling_limitations="已核原件；N=1；已登录；示例",
+            )
+
+        # 未核转述禁止进入正式结论
+        with pytest.raises(ValueError, match="规则拦截"):
+            kb_demo_mod.ingest_transcript(
+                db,
+                work_id="BAD-01",
+                domain="ip",
+                source_tier="UNVERIFIED",
+                raw_text_full="网传说法",
+                segments=[],
+                sampling_limitations="未核；N=1；未登录；示例",
+                for_formal_conclusion=True,
+            )
+
+        hits = kb_demo_mod.search_traceable(db, "GB/T 18186")
+        assert len(hits) == 1
+        assert hits[0]["work_id"] == "T-P001"
+        assert hits[0]["needs_human_verify"] is True
+    finally:
+        db.close()

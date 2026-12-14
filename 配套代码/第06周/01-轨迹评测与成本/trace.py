@@ -1,7 +1,7 @@
-"""W15 · 结构化脱敏轨迹 + 回放（教案 §2 的可跑版）。
+"""第 6 周 · 结构化脱敏轨迹 + 回放演示。
 
-runs.log 一行文字 → 每步一条结构化记录（JSONL），能回放。
-「一份轨迹三用」：回放 debug / 换模型评测 / 沉淀经验——设计字段时想着这三个用途。
+runs.log 一行文字 → 每步一条结构化记录（JSONL），支持按步回放。
+「一份轨迹三用」：回放排错 / 换模型评测 / 沉淀经验，设计字段时兼顾这三个用途。
 
 红线：
   1. 写入文件前自动脱敏：API Key、Bearer Token、Cookie、密码字段与手机号一律替换为占位符；
@@ -91,7 +91,7 @@ def log_step(
 
 
 def replay(run_id: str, *, trace_dir: Path | None = None) -> list[dict]:
-    """回放一轮：逐条打印脱敏后的动作 + 依据，定位翻车在哪一步、为什么。"""
+    """回放一轮：逐条打印脱敏后的动作 + 依据，定位报错停下在哪一步、为什么。"""
     target = _trace_file(run_id, trace_dir)
     records: list[dict] = []
     for line in target.read_text(encoding="utf-8").splitlines():
@@ -107,7 +107,7 @@ def replay(run_id: str, *, trace_dir: Path | None = None) -> list[dict]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="W15 结构化脱敏轨迹写入与回放")
+    parser = argparse.ArgumentParser(description="结构化脱敏轨迹写入与回放")
     parser.add_argument("--trace-dir", type=Path, default=DEFAULT_TRACE_DIR, help="轨迹输出目录")
     parser.add_argument("--run-id", default=f"demo-{int(time.time())}", help="本次运行 ID")
     args = parser.parse_args(argv)
@@ -116,7 +116,7 @@ def main(argv=None) -> int:
     log_step(args.run_id, 2, "collect:mail", "✗超时（Cookie: sid=secret123）", reasoning="会话可能过期，联系 13800138000", trace_dir=args.trace_dir)
     log_step(args.run_id, 3, "collect:mail(重试)", "✓4", reasoning="瞬时失败，退避后重试成功", trace_dir=args.trace_dir)
     log_step(args.run_id, 4, "aggregate", "简报已生成", shot="outputs/shots/demo.png", trace_dir=args.trace_dir)
-    print(f"—— 回放 {args.run_id}（目录：{args.trace_dir}）——")
+    print(f"=== 回放 {args.run_id}（目录：{args.trace_dir}）===")
     replay(args.run_id, trace_dir=args.trace_dir)
     return 0
 

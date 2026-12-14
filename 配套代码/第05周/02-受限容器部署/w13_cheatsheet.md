@@ -1,69 +1,59 @@
-# W13 速查表 · 沙箱生产化：四要点 / Windows 线 / 自建 vs 上云
+# 第 5 周 02 速查表 · 受限容器与桌面沙箱收紧：四要点 / Windows 线 / 自建 vs 上云
 
-## 一、Linux 沙箱生产化四要点（W1 webtop → 能交付）
+## 一、容器受限运行收紧要点（从练习环境到日常稳定运行）
 
-| 要点 | compose 写法 | 为什么 |
+| 要点 | 配置写法 | 作用说明 |
 |---|---|---|
-| **数据卷持久化** | `cua-sessions:/config/.cua-sessions` 等具名卷 | **容器可以随时删，数据不能随容器删**（会话与简报存入数据卷） |
-| **资源限制** | `deploy.resources.limits: {cpus: "2.0", memory: 4g}` | 别让 Agent 跑飞吃垮宿主机 |
-| **强制 X11** | `PIXELFLUX_WAYLAND=false` | W1 老朋友：Selkies 默认 Wayland，pyautogui 打不动 |
-| **cron 预留** | `./crontab:/etc/cron.d/cua-assistant:ro` 挂载点 | 定时只读调度，叠加 `flock` 与 `timeout` |
+| **只读与最小权限** | `--read-only` + `--cap-drop=ALL` + `--security-opt no-new-privileges` + 非 `root` 用户 | 锁住容器根文件系统与多余内核特权，纯数据任务叠加 `--network=none` 完全断网 |
+| **专用数据卷持久化** | 无界面容器只绑专用目录 `/data`；桌面扩展容器用 `cua-briefings:/config/briefings` 等具名卷 | 容器随 `--rm` 或重建随时销毁，运行进度与工作流状态保留在卷内不丢失 |
+| **资源与超时双护栏** | `--memory 256m --cpus 1`（或 compose `limits`）+ `timeout` / `--max-seconds` | 内存与 CPU 限制防死循环拖慢宿主机，超时护栏防无响应卡死空等 |
+| **强制 X11（仅图形桌面容器）** | `PIXELFLUX_WAYLAND=false` + `shm_size: "1gb"` | 图形桌面容器需切回 X11 供桌面坐标与无障碍工具工作，并留足浏览器共享内存 |
+| **受控定时预留** | `./crontab:/etc/cron.d/cua-assistant:ro` 只读挂载 | 配合非 `root` 用户 `abc`、`flock` 防重叠锁与 `timeout` 超时上限，不传 `--yes` |
 
-补充细节（实测校准）：
+补充核对细节：
 
-- webtop 里 **桌面用户 abc 家目录=/config**：所有运行态配置、`.venv` 与会话统一存入具名卷（如 `/config/.cua-sessions`），删除重建容器后状态仍在。
-- 会话卷是持久化，但**会话文件仍不进 Git**（在卷里、不在仓库）；`.env` 走环境变量。
-- 镜像下载按 W1 的可验证顺序排障；Python 依赖装进虚拟环境，镜像和离线包都核摘要。
-- `shm_size: "1gb"`：浏览器要够共享内存，太小 Playwright 页面会崩。
+- 桌面扩展容器 `webtop` 中普通用户 `abc`（`1000:1000`）的主目录为 `/config`：独立虚拟环境 `/config/cua-venv`、会话与运行产物统一落在 `/config` 下的具名卷内，重建容器后仍可续跑。
+- 会话数据卷用于跨容器保留状态，但**凭据、会话目录与 `.env` 不要提交进 Git 仓库**。
+- 无界面数据镜像 `cua-ip-data:local` 只复制 `project.py` 与 `runtime_contract.py`（通过 `.dockerignore` `*` 白名单放行），不含浏览器、图像库或任何模型密钥。
 
-## 二、可复现的硬标准
-
-> 给一台没装过任何东西的机器，只有 Docker：
-> `git clone` → `cd` → `docker compose up -d` → 五分钟跑起来。
-
-验证三连：
+## 二、桌面扩展容器运维脚本验证顺序
 
 ```bash
-./ops.sh up      # 起容器，浏览器开 https://localhost:3001（首次点「继续前往」）
-./ops.sh setup   # 首次装依赖（--break-system-packages）
-./ops.sh smoke   # 假源冒烟出简报 → 删容器重建 → 简报还在（数据卷生效）
+./ops.sh up      # 启动受限桌面容器，浏览器访问 https://localhost:3001（仅绑 127.0.0.1，首次点「继续前往」）
+./ops.sh setup   # 以非 root 用户（1000:1000）创建独立虚拟环境 /config/cua-venv 并按需安装依赖
+./ops.sh smoke   # 在 /config/briefings/smoke-run 跑通 project.py init 与 workflow，验证数据卷持久化
 ```
 
-## 三、Windows 线：一次性 vs 持久
+## 三、Windows 桌面隔离参考：一次性 vs 持久化
 
-| | Windows Sandbox | Hyper-V 虚拟机 |
+| 对比维度 | Windows Sandbox（`cua-sandbox.wsb`） | Hyper-V 虚拟机 |
 |---|---|---|
-| 定位 | 轻量**一次性**（`.wsb` 双击即起） | **持久化**完整 VM |
-| 关掉后 | 什么都不留（装的库也没了） | 都留着 |
-| 适合 | 跑一次性任务、要干净环境 | 反复用、要装软件 |
-| 前提 | Win Pro/Ent 自带 | 开 Hyper-V 功能 |
+| 定位 | 轻量**一次性**隔离桌面（双击 `.wsb` 启动） | **持久化**完整虚拟机 |
+| 关闭后状态 | 自动清空（临时安装的软件与沙箱内改动全部丢弃） | 磁盘状态完整保留 |
+| 适用场景 | 临时测试不可信文件或单次干净环境核验（宿主机目录设为 `ReadOnly=true`） | 需要长期保留开发环境与多软件配置的测试 |
+| 系统前提 | Windows 专业版 / 企业版自带 | 启用 Hyper-V 虚拟化功能 |
 
-Windows 桌面自动化没有 Wayland 坑，但有 W4 讲过的 DPI 缩放和 UAC 权限。
+在 Windows 桌面做自动化时，需额外注意高分屏 DPI 缩放倍率与 UAC 权限弹窗拦截。
 
-## 四、自建 vs 上云：云沙箱四象限（2026）
+## 四、自建容器 vs 云端托管沙箱选型参考
 
-| 象限 | 代表 | 适合 |
+| 类型 | 代表方案 | 适用场景 |
 |---|---|---|
-| 代码沙箱 | E2B | 只跑代码 / REPL，不需要图形桌面 |
-| 浏览器云 | Browserbase（精致）/ Hyperbrowser（走量）/ Steel（开放） | 只操作网页、要托管无头浏览器、并发抓取 |
-| 全桌面 | Scrapybara（Ubuntu/Windows 虚拟桌面，`act()` 直连 computer use） | 要完整桌面 + computer use，不想自建 |
-| 厂商托管 | 以录制当天官方产品为准 | loop 与执行环境交给厂商，重点评估权限、数据与锁定 |
+| 代码沙箱 | E2B 等 | 仅运行纯代码或数据处理脚本，不需要图形桌面 |
+| 托管浏览器云 | Browserbase / Hyperbrowser / Steel 等 | 仅操作网页表单、需要云端托管无头浏览器 |
+| 云端虚拟桌面 | Scrapybara 等（Ubuntu / Windows 远程桌面） | 需要完整图形桌面接口且不想维护本地容器 |
+| 厂商集成环境 | 按使用当期官方文档评估 | 重点核查权限边界、数据出境合规与计费方式 |
 
-**决策框架**（判断锚：要不要完全可控、数据能不能出本地、有没有运维精力）：
+**选型三个判断问题**（运行环境要不要完全自主可控？业务数据能不能离开本机？平时有没有精力维护底层环境？）：
 
-| 你的处境 | 建议 |
+| 实际处境 | 选型建议 |
 |---|---|
-| 学习 / 要完全可控 / 数据敏感不出本地 | **自建**（本课 webtop 路线） |
-| 只跑代码 / 只操作浏览器、量大、不想运维 | 上云（E2B / Browserbase 等） |
-| 要快速起完整桌面 Agent、能接受托管 | 全桌面云（Scrapybara 类，**用前验活**） |
-| 团队产品化、要弹性伸缩 | 厂商托管 / 浏览器云 |
+| 教学实操 / 要求环境完全可控 / 敏感业务数据不出本机 | **本地自建容器**（本课 `cua-ip-data:local` 与本地受限桌面路线） |
+| 仅跑公开网页或公开数据批处理、并发量大、不想管宿主机 | 云端代码沙箱或托管浏览器服务（上线前核实可用性与账单上限） |
 
-云服务变动快，引用前请实测可用性；别把「上云」等同于「更优方案」，小规模或教学自建通常更直接。
+## 五、常见误区
 
-## 五、常见坑
-
-- 忘了 `PIXELFLUX_WAYLAND=false` → 桌面自动化全失灵（W1 就栽过）。
-- 数据写在容器层没进卷 → 删容器全没；先 `ls` 确认写的路径在挂载点下。
-- 调度脚本越写越厚 → 起停/装依赖/看日志/跑一轮，够了；一个容器一个人用，别上 Kubernetes。
-- Windows Sandbox 里装的库关掉就没 → 要持久用 Hyper-V。
-- `deploy.resources.limits` 生效前提是 docker compose v2（用 `docker compose version` 确认）。
+- 把整个 `$HOME` 主目录挂进容器，或用 `COPY . /app/` 把 `.env` 密钥打进镜像：违反最小挂载与白名单构建红线。
+- 在容器内以 `root` 身份直接往系统 Python 全局装包：应始终使用非 `root` 账号与独立虚拟环境（如 `/config/cua-venv`）。
+- 只设内存/CPU 限制、不设超时护栏：网络或 I/O 挂起时不占 CPU，仍会无限期卡住工作流。
+- 在 `crontab` 或 `ops.sh` 里传 `--yes` 自动审批或定时执行公开发布：后台无人值守任务只跑数据准备，遇到待审或异常一律停下。

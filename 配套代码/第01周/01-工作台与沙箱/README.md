@@ -67,7 +67,9 @@ git log -1 --oneline
 
 缺少作者信息时，先在当前仓库运行 `git config user.name "你的署名"` 和 `git config user.email "你的提交邮箱"`，再提交；不用 `--global` 修改别的项目。这里不需要 GitHub。已有远程仓库的人可以自行同步，SSH/GitHub 属于扩展练习。
 
-## 隔离桌面练习
+## 隔离桌面预备配置（第 2 周正式启动，第 1 周选做）
+
+> **进度说明**：6 周课第 1 周只需在宿主机 `.venv` 中完成 Python 语法、作品筛选、选题池防重与 `publish_check.py` 质检，**第 1 周必做不需要启动 Docker 容器**。`sandbox/docker-compose.yml` 已在初始化时拷入你的仓库，供第 2 周操作原生桌面坐标与无障碍控件树时直接使用（第 1 周网络空闲时也可按下面步骤提前拉取镜像选做体验）。
 
 从学员仓库根目录执行：
 
@@ -81,7 +83,7 @@ docker compose -f sandbox/docker-compose.yml ps
 > - `sandbox/docker-compose.yml` 默认使用上游滚动标签 `lscr.io/linuxserver/webtop:ubuntu-xfce`。拉取后可执行 `docker image inspect --format '{{index .RepoDigests 0}}' lscr.io/linuxserver/webtop:ubuntu-xfce` 记录当前镜像摘要，并在需要锁定环境时通过 `export CUA_WEBTOP_IMAGE=<镜像名@sha256:...>` 固定启动。
 > - 若直连拉取较慢或超时，可用课程资料包提供的离线镜像包先载入本地：`docker load -i cua-webtop-ubuntu-xfce.tar`；或通过 `export CUA_WEBTOP_IMAGE=你的本地或国内加速镜像地址` 覆盖默认源，再运行 `up -d`。
 
-浏览器打开 `https://localhost:3001`。仅在确认是自己刚启动的本机沙箱后处理自签证书提示。`up -d` 返回不等于桌面已就绪，看到桌面后打开**沙箱里的终端**。首次拉取镜像需网络；无法拉取时记录错误，由讲师提供已核对来源与摘要的镜像，不能跳过沙箱验收。
+浏览器打开 `https://localhost:3001`。仅在确认是自己刚启动的本机沙箱后处理自签证书提示。`up -d` 返回不等于桌面已就绪，看到桌面后打开**沙箱里的终端**。首次拉取镜像需网络；第 1 周暂未拉取不影响 `grade.py --week 1` 必做通过，第 2 周进入桌面实操前完成拉取即可。
 
 若本机端口已占用，宿主终端先 `export CUA_LAB_PORT=13001`，再运行同一组 Compose 命令，浏览器改访问 13001。以后启动/停止该项目时保留这一变量。不要停止不认识的容器。
 

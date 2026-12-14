@@ -1,4 +1,4 @@
-# W11 速查 · LangGraph 1.x
+# 第 4 周速查 · LangGraph 1.x
 
 ## 图结构
 

@@ -1,12 +1,12 @@
-"""W11 · W10 Agent 的 LangGraph 版 —— 暂停键、SQLite 存档点、分级审批与幂等收据。
+"""第 4 周扩展 · 最小 Agent 的 LangGraph 状态图版：暂停恢复、SQLite 检查点、分级审批与幂等收据。
 
-W10 那个 while 循环的四个问题，这周逐个装上解药：
+手写 while 循环常见的四类短板，在状态图里逐一补上对应保护机制：
   ① 不能暂停      → interrupt()：跑到高危动作（含高危 UI 点击/输入/热键）停下等人，答复后从断点继续
   ② 崩了从头来    → checkpointer：安装 langgraph-checkpoint-sqlite 时默认落 SQLite，同 thread_id 跨进程恢复
   ③ 危险没人拦    → 分级审批：高风险字段标记 / 高危动作名 / UI 原子动作语义审查（needs_approval）
   ④ 重放怕重做    → 动作摘要幂等收据表（IdempotencyLedger）：执行后写库前中断也不二次执行
 
-图结构（W10 部件装进节点，scale/dpr 全部落入 AgentState，不靠闭包存状态）：
+图结构（定位与规划部件装进节点，scale/dpr 全部存入 AgentState，不靠闭包存状态）：
     START → think ──(有动作且未达上限)──→ execute → think …
                 └──(无动作 / 达到 max_steps)──→ END
 
@@ -84,7 +84,7 @@ def _is_high_risk_hotkey(combo: object) -> bool:
 
 
 def needs_approval(action: dict) -> bool:
-    """判断动作是否必须触发人工审批（兼容直接动作名与 W10 的 UI 原子动作语义）。"""
+    """判断动作是否必须触发人工审批（兼容直接动作名与桌面 UI 原子动作语义）。"""
     if not isinstance(action, dict):
         return True
     if action.get("requires_approval") is True or str(action.get("risk", "")).lower() == "high":
@@ -215,7 +215,7 @@ class AgentState(TypedDict, total=False):
     scale: float           # 截图缩放比持久化进状态（跨进程恢复不丢失）
     dpr: float             # 显示器 DPR 持久化进状态
     next_action: dict      # think 产出、execute 消费
-    log: list[str]         # 干了什么（审批拒绝也记——让模型别再撞同一个闸）
+    log: list[str]         # 执行记录（审批拒绝也写入，避免模型重复请求同一高危动作）
     done: bool
 
 
@@ -266,7 +266,7 @@ def build_graph(model_fn, executor_fn, checkpointer=None, ledger: IdempotencyLed
                 "ask": "高危动作，确认执行？",
             })
             if not ok:
-                # 拒绝要写回历史，模型看得见「这条被否了」，不然它反复撞闸
+                # 拒绝记录写回历史，让模型知晓该操作已被否决，避免重复提交同一请求
                 return {
                     "log": state.get("log", []) + [f"人工拒绝：{act}"],
                     "steps": next_step,
@@ -324,7 +324,7 @@ def demo_executor(act: dict) -> str:
     return f"(demo){act}"
 
 
-# ── 真模型路：复用 W10 双模型部件（scale/dpr 全入状态，无闭包状态）──────
+# ── 真模型路：复用最小 Agent 双模型部件（scale/dpr 全入状态，无闭包状态）──────
 
 def build_real_components(planner_model: str, grounding_model: str):
     """返回 LangGraph 节点使用的 model/executor。
@@ -389,7 +389,7 @@ def build_real_components(planner_model: str, grounding_model: str):
 # ── 主入口：跑图 + interrupt 应答循环 ───────────────────────────────────
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="W11 LangGraph 版 Agent（暂停/恢复/分级审批/幂等收据）")
+    parser = argparse.ArgumentParser(description="第 4 周 LangGraph 版 Agent（暂停/恢复/分级审批/幂等收据）")
     parser.add_argument("goal", nargs="?", default="演示一轮")
     parser.add_argument("--demo", action="store_true", help="脚本化模型，本地零 API 可跑")
     parser.add_argument("--max-steps", type=int, default=10)
@@ -448,7 +448,7 @@ def main(argv=None) -> int:
                 app.invoke(Command(resume=False), cfg)
                 return 1
             result = app.invoke(Command(resume=ans), cfg)
-        print(f"—— 运行日志（checkpointer={backend}, thread_id={args.thread_id}）——")
+        print(f"=== 运行日志（checkpointer={backend}, thread_id={args.thread_id}）===")
         for line in result.get("log", []):
             print(" ", line)
     return 0

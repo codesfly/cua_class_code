@@ -1,7 +1,7 @@
-"""W9 · DeepSeek Planner + grounding + executor 的离线循环骨架。
+"""第 3 周 03 · DeepSeek Planner + grounding + executor 的离线循环骨架。
 
-本文件故意不连 API：先让学员看懂三个角色和循环出口。W10 再把 Fake 观察、
-Fake 规划和打印执行器替换成真实 grounding、DeepSeek（deepseek-flash）Tool Calls 与 pyautogui。
+本文件故意不连接外部 API：先看清三个角色分工和循环退出条件；第 4 周再亲手编写最小循环，
+接入真实工具白名单校验、DeepSeek（deepseek-flash）Tool Calls 与本地浏览器回读。
 """
 from __future__ import annotations
 

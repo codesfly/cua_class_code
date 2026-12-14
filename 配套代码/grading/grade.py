@@ -495,7 +495,7 @@ class Grader:
             code, _, _ = self.run(["python", topics, "add", str(pool), "variant/w1/inbox.bad.csv"])
             ok = code == 1 and pool.read_bytes() == before
             self.add("w1.bad_date", "PASS" if ok else "FAIL", "" if ok else "坏日期导入应退出 1 且候选池字节不变")
-        # 口播双闸质检、红线拦截与 TTS 读音转写回执（离线真实复跑核验）
+        # 口播合规红线、文风句式检查与 TTS 读音转写回执（离线真实复跑核验）
         pub_script = "lessons/W03/publish_check.py"
         pub_path = self.safe_path(pub_script)
         pick = w["pick_topic"]
@@ -507,7 +507,7 @@ class Grader:
             ref_tts = s / "script.tts.txt"
             topic_input = "outputs/v/topic.md"
             if not self.safe_path(topic_input) or not self.safe_path(topic_input).is_file():
-                self.add("w1.script_gate", "MISSING", "缺少 outputs/v/topic.md，无法复跑口播双闸")
+                self.add("w1.script_gate", "MISSING", "缺少 outputs/v/topic.md，无法复跑口播质检脚本")
             else:
                 c_pass, _, e_pass = self.run(
                     ["python", pub_script, "--topic", topic_input, "--mode", "pass",

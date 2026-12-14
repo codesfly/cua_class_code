@@ -145,14 +145,14 @@ def _default_card_acts(card: dict, anchor_kind: str) -> list[str]:
     return [
         f"同样是「{title}」，参数表看着差不太多，一上手差距立马就出来。今天拿手头实拍样本对照一遍，帮你少交概念税。",
         "第一步先看本人实拍细节图，别只信精修宣传海报，重点看实物标签、真实报错或者接口实测现场。",
-        f"对照公开基准 {anchor_label}（条款/参考项：{clause}），实查下来的关键判断是：{judgement}。",
+        f"对照公开基准 {anchor_label}（条款/参考项：{clause}），核对下来的关键判断是：{judgement}。",
         f"记住这一条判断标准就能带走：当你要做同类选型或排查时，先按 {anchor_label} 核对核心条件；过线就放行，明显不符直接停手避开。{rejected}。",
     ]
 
 
 def _demo_payload() -> dict:
     acts = [
-        "超市酱油货架上，15 块和 45 块的瓶子摆在一起，正面全印着特级、零添加。很多朋友看着价格翻倍，其实压根不知道差在哪，今天翻到背面教你三秒看明白。",
+        "超市酱油货架上，15 块和 45 块的瓶子摆在一起，正面全印着特级、零添加。很多朋友看着价格翻倍，其实不清楚具体差在哪，今天翻到背面教你三秒看明白。",
         "拿到手别盯正面大字，直接翻到背面看配料表顺位。按国家规定，排位越靠前含量越高：如果第一位是水、第二位才是脱脂大豆，还配了一串谷氨酸钠和甜味剂，那就先留个心眼。",
         "再抬头看一眼执行标准：只要印着 GB/T 18186 酿造酱油，就对照公开国标里的理化指标和氨基酸态氮。配料越靠前越只有水、非转基因大豆、小麦和食用盐，越不用为多余包装字眼多花一倍价钱。",
         "给你留一句今晚逛超市就能用的标准：遇到配料写得越复杂、正面大词越大的贵价酱油，先翻背面核一下 GB/T 18186 和前三位配料，对不上就直接换旁边配料干净的基础酿造款。今天只聊国标和配料顺位，不谈任何治病养生功效，完整对比清单我留在置顶第一条评论里。",
@@ -211,7 +211,7 @@ def _demo_payload() -> dict:
         "clause": "特级氨基酸态氮 ≥ 0.80 g/100mL & 配料顺位",
         "photo_uri": "",
         "shot_uri": "",
-        "rejected": "不拿“零添加”大字替代事实、不编未核检测数、绝不谈护肝养胃等医疗功效",
+        "rejected": "不拿“零添加”大字替代事实、不编未核检测数、不谈护肝养胃等医疗功效",
         "scenes": scenes,
     }
 
@@ -300,7 +300,7 @@ def build_board_payload(
             callout=html.escape(f"查证卡 {card['card_id']} · 采录日期 {card['observed_on']} · {anchor_label}"),
             visual_kind="card_hook",
             spoken=acts[0],
-            hint="【0–3 秒停在首帧大字卡，语速干净利落，不加“大家好我是某某”寒暄】",
+            hint="【0–3 秒停在首帧大字卡，语速自然平稳，不加“大家好我是某某”寒暄】",
         ),
         BoardScene(
             index=2,
@@ -318,11 +318,11 @@ def build_board_payload(
             time_range="0:22 – 0:46",
             stage_badge="第 3 幕 · 权威出处同框对照",
             headline=html.escape(f"对照 {anchor_label} · {card['clause']}"),
-            subline=html.escape(f"实查结论：{card['judgement']}"),
+            subline=html.escape(f"核对结论：{card['judgement']}"),
             callout=html.escape(f"官方截图出处：{card['gb_shot']} · 仅陈述可回查事实与标准范围"),
             visual_kind="card_standard",
             spoken=acts[2],
-            hint="【把标准号、条款号和你的核心判断稳稳念清楚，重音落在数字与关键标准词上】",
+            hint="【把标准号、条款号和你的核心判断清楚念出来，重音放在数字与关键标准词上】",
         ),
         BoardScene(
             index=4,
@@ -479,14 +479,14 @@ def render_board_html(payload: dict) -> str:
     acts_json = json.dumps([asdict(s) for s in scenes], ensure_ascii=False).replace("</", "<\\/")
     safe_zone_html = (
         """
-        <div class="safe-zone-overlay" id="safeZoneOverlay" aria-hidden="true">
+        <div class="safe-zone-overlay hidden" id="safeZoneOverlay" aria-hidden="true">
           <div class="sz-right">抖音右侧<br>头像/点赞<br>避让区</div>
           <div class="sz-bottom">抖音底部标题 / 合集 / 字幕安全线（重要大字勿落此区）</div>
         </div>
         """
         if ratio == "9:16"
         else """
-        <div class="safe-zone-overlay landscape" id="safeZoneOverlay" aria-hidden="true">
+        <div class="safe-zone-overlay landscape hidden" id="safeZoneOverlay" aria-hidden="true">
           <div class="sz-bottom">横屏底部字幕安全线（重要结论词留在此线上方）</div>
         </div>
         """
@@ -708,9 +708,14 @@ def render_board_html(payload: dict) -> str:
   .prompt-meta {{ display: flex; justify-content: space-between; font-size: 11.5px; color: var(--amber); font-weight: 700; margin-bottom: 6px; }}
   .prompt-text {{ font-size: 17px; line-height: 1.65; color: var(--text); white-space: pre-wrap; }}
   .prompt-hint {{ margin-top: 8px; font-size: 12px; color: var(--green); line-height: 1.45; }}
-  /* Clean recording mode */
+  /* Clean recording mode: keep prompter offscreen with real dimensions so R auto-cruise & P popup sync keep working */
   body.clean-mode .app-shell {{ grid-template-columns: 1fr; grid-template-rows: 1fr; }}
-  body.clean-mode .top-bar, body.clean-mode .prompter-pane, body.clean-mode .safe-zone-overlay, body.clean-mode .scene-dots {{ display: none !important; }}
+  body.clean-mode .top-bar, body.clean-mode .safe-zone-overlay, body.clean-mode .scene-dots {{ display: none !important; }}
+  body.clean-mode .prompter-pane {{
+    position: fixed !important; left: -9999px !important; top: 0 !important;
+    width: 430px !important; height: 100vh !important;
+    visibility: hidden !important; pointer-events: none !important;
+  }}
   body.clean-mode .stage-pane {{ padding: 14px; }}
   body.clean-mode .canvas-frame.ratio-9-16 {{ height: calc(100vh - 28px); }}
   body.clean-mode .canvas-frame.ratio-16-9 {{ width: min(calc(100vw - 28px), 1600px); max-height: calc(100vh - 28px); }}
@@ -771,7 +776,7 @@ let wpm = 260;
 let lastFrameTs = null;
 let scrollRemainder = 0;
 let suppressScrollSync = false;
-let showGuides = true;
+let showGuides = false;
 let popupWin = null;
 const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("cua-recording-board") : null;
 
@@ -805,7 +810,9 @@ function renderPrompts() {{
 }}
 
 function syncBroadcast() {{
-  const msg = {{ type: "sync", act: currentAct, cruising, wpm }};
+  const maxScroll = Math.max(1, viewport.scrollHeight - viewport.clientHeight);
+  const scrollRatio = Math.min(1, Math.max(0, viewport.scrollTop / maxScroll));
+  const msg = {{ type: "sync", act: currentAct, cruising, wpm, scrollRatio }};
   if (bc) bc.postMessage(msg);
   if (popupWin && !popupWin.closed) popupWin.postMessage(msg, "*");
 }}
@@ -870,8 +877,9 @@ function stepCruise(ts) {{
       viewport.scrollTop += wholePx;
       scrollRemainder -= wholePx;
       detectActFromScroll();
+      syncBroadcast();
     }}
-    if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 4) {{
+    if (viewport.clientHeight > 0 && viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 4) {{
       toggleCruise(false);
       return;
     }}
@@ -915,11 +923,12 @@ function openPopupPrompter() {{
   <div class="bar">
     <button onclick="sendCmd('prev')">← 上一幕</button>
     <button onclick="sendCmd('next')">下一幕 →</button>
-    <button onclick="sendCmd('cruise')">自动滚词 (R)</button>
+    <button id="pCruiseBtn" onclick="sendCmd('cruise')">▶ 自动滚词 (R)</button>
     <span id="pStat" style="margin-left:auto;color:#fbbf24;font-size:12px">第 ${{currentAct}} / 4 幕</span>
   </div>
   <div id="pList"></div>
   <script>
+    let lastAct = 0;
     function sendCmd(cmd, act){{ window.opener && window.opener.postMessage({{type:'cmd', cmd, act}}, '*'); }}
     function initActs(acts, curAct){{
       const box = document.getElementById('pList');
@@ -941,14 +950,33 @@ function openPopupPrompter() {{
       }});
     }}
     function applySync(m){{
-      if(m.type!=='sync') return;
+      if(!m || m.type!=='sync') return;
+      const actChanged = m.act !== lastAct;
+      lastAct = m.act;
       document.querySelectorAll('.p-item').forEach(el=>{{
         const on = Number(el.dataset.act)===m.act;
         el.classList.toggle('active', on);
-        if(on) el.scrollIntoView({{behavior:'smooth', block:'center'}});
+        if(on && actChanged && !m.cruising) el.scrollIntoView({{behavior:'smooth', block:'center'}});
       }});
+      if(m.cruising && typeof m.scrollRatio === 'number'){{
+        const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo(0, m.scrollRatio * maxY);
+      }}
+      const cBtn = document.getElementById('pCruiseBtn');
+      if(cBtn) cBtn.textContent = m.cruising ? '⏸ 暂停滚词 (R)' : '▶ 自动滚词 (R)';
       document.getElementById('pStat').textContent = '第 ' + m.act + ' / 4 幕 · ' + m.wpm + ' 字/分';
     }}
+    document.addEventListener('keydown', (e) => {{
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 's' || e.key === 'S') {{ e.preventDefault(); sendCmd('next'); }}
+      else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {{ e.preventDefault(); sendCmd('prev'); }}
+      else if (e.key >= '1' && e.key <= '4') {{ sendCmd('goto', Number(e.key)); }}
+      else if (e.key === 'r' || e.key === 'R') {{ sendCmd('cruise'); }}
+      else if (e.key === '[') {{ sendCmd('wpm_down'); }}
+      else if (e.key === ']') {{ sendCmd('wpm_up'); }}
+      else if (e.key === 'g' || e.key === 'G') {{ sendCmd('guide'); }}
+      else if (e.key === 'c' || e.key === 'C') {{ sendCmd('clean'); }}
+      else if (e.key === 'Escape') {{ sendCmd('clean_off'); }}
+    }});
     window.addEventListener('message', (e)=>applySync(e.data));
     if('BroadcastChannel' in window){{ new BroadcastChannel('cua-recording-board').onmessage=(e)=>applySync(e.data); }}
   ${{'<'}}/script></body></html>`);
@@ -964,6 +992,11 @@ window.addEventListener("message", (e) => {{
   if (d.cmd === "next") goToAct(currentAct + 1, true);
   if (d.cmd === "goto") goToAct(Number(d.act || 1), true);
   if (d.cmd === "cruise") toggleCruise();
+  if (d.cmd === "wpm_down") adjustWpm(-20);
+  if (d.cmd === "wpm_up") adjustWpm(20);
+  if (d.cmd === "guide") toggleGuides();
+  if (d.cmd === "clean") toggleClean();
+  if (d.cmd === "clean_off") toggleClean(false);
 }});
 
 viewport.addEventListener("scroll", detectActFromScroll);
@@ -993,7 +1026,6 @@ document.addEventListener("keydown", (e) => {{
 }});
 
 renderPrompts();
-btnGuide.classList.add("active");
 goToAct(1, false);
 </script>
 </body>

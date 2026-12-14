@@ -1,12 +1,12 @@
-"""W7 · curl_cffi 直取 demo —— TLS 指纹拟态，无浏览器取数。
+"""第 3 周选修 · curl_cffi 直取演示：TLS 指纹拟态与无浏览器接口取数。
 
-很多数据其实有接口（ajax/JSON）或纯数据（RSS），根本不用渲染整个页面。
-curl_cffi 像普通 requests 一样发请求，但把 TLS/JA3、HTTP2 指纹伪装成真实 Chrome，
-握手阶段就不容易被一眼拦。无浏览器 = 快、省内存。
+很多结构化数据本身提供公开或本人获授权接口（JSON），不需要渲染整张网页。
+curl_cffi 用法接近普通 requests，同时将 TLS/JA3、HTTP2 握手特征对齐常见浏览器，
+避免启动完整浏览器的内存开销。
 
-⚠️ 合规：只在「自己的号被风控误伤」这类合法场景用；不绕付费墙、不爬禁止的站。
-⚠️ 版本：curl_cffi 维护活跃，impersonate 支持的浏览器选项会更新——用泛名 "chrome"
-   自动对齐最新，别写死版本号。跑前：pip install curl_cffi（Python 3.10+）。
+⚠️ 合规：仅在本人合规授权场景下使用；不绕付费墙、不采集禁止站点。
+⚠️ 版本：curl_cffi 持续更新，impersonate 支持的浏览器标识以泛名 "chrome" 对齐新版，
+   不要写死过时小版本号。跑前：pip install curl_cffi（Python 3.10+）。
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def main() -> None:
         faked = cf.get(url, impersonate="chrome", timeout=20)
         print("拟态 Chrome JA3：", ja3_of(faked))
     except Exception as e:
-        # 回显站限流 / 改版 / 返回非 JSON 都可能炸——给清楚提示，换个回显站再试
+        # 回显站限流、改版或返回非 JSON 时打印清晰提示，可换其他公开回显站测试
         print(f"请求失败（站点可能限流或改版，换个 TLS 回显站再试）：{e}")
         return
 

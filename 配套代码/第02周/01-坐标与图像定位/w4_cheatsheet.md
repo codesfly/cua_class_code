@@ -1,4 +1,4 @@
-# W4 语法速查 · pyautogui 实战 + 跨平台坑
+# 第 02 周速查 · 坐标、图像定位与跨平台缩放
 
 鼠键控制、找图、DPI / Retina、等待重试、中文粘贴各留一例，随时翻查。
 
@@ -49,7 +49,7 @@ pyautogui.hotkey(MOD, "v")             # mac 用 command+v，其它 ctrl+v
 ```
 
 > 上面 `wait_for` / `click_image` / `paste` / DPI 初始化已封装进 `autogui_kit.py`，
-> 业务脚本直接 `import autogui_kit as kit` 复用，后续每周都用它。
+> 供本目录扩展练习与自定义桌面脚本直接 `import autogui_kit as kit` 复用。
 
 ## 三平台「跑了没反应」速查
 

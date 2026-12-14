@@ -8,4 +8,4 @@
 #   ④ 不要加 --yes（无人值守走 fail-closed，高危/外向动作一律跳过或停住）。
 #
 # PATH=/config/cua-venv/bin:/usr/local/bin:/usr/bin:/bin
-# 0 8 * * * abc flock -n /tmp/cua-assistant.lock timeout 1800 /config/cua-venv/bin/python /cua-camp/assistant/scripts/run_once.py >> /config/briefings/cron.log 2>&1
+# 0 8 * * * abc flock -n /tmp/cua-assistant.lock timeout 1800 /config/cua-venv/bin/python /cua-camp/assistant/project.py --workdir /config/briefings/daily-run workflow >> /config/briefings/cron.log 2>&1

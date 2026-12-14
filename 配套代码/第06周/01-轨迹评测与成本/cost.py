@@ -1,6 +1,6 @@
-"""W15 · DeepSeek 自动上下文缓存与输入/输出综合成本核算演示。
+"""第 6 周 · DeepSeek 自动上下文缓存与输入/输出综合成本核算演示。
 
-对齐 `课程技术基线.json`（默认模型 deepseek-flash）：
+模型与计费说明（默认演示模型 deepseek-flash，实际单价与模型名以服务商当日官方计费页与个人账户可用模型列表为准）：
   - DeepSeek Context Caching 默认启用，程序保持稳定前缀并读取 usage 中的
     prompt_cache_hit_tokens / prompt_cache_miss_tokens / completion_tokens；
   - 核算成本必须同时计入输入（未命中 + 命中折扣）与输出 token（输出单价通常显著高于输入）；
@@ -78,4 +78,4 @@ if __name__ == "__main__":
     for _ in range(4):
         meter.add(miss=1500, hit=8000, output=300)
     print(meter.summary())
-    print("\n命门：稳定前缀放前面、新观察追加末尾；核算必须同时算输入与输出，用官方账单核对。")
+    print("\n核算要点：稳定前缀放前面、新观察追加末尾；核算必须同时算输入与输出，并以官方账单核对。")

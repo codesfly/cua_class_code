@@ -29,7 +29,7 @@ services:
       - DOCKER_MODS=linuxserver/mods:universal-cron     # 启用受控 cron 守护进程（与 ./crontab 配套）
     volumes:
       # 代码与定时任务文件一律只读挂载，防止容器内进程篡改宿主机源码或提权改 cron
-      - .:/cua-camp/assistant:ro
+      - ${CUA_APP_SRC:-../../../实战案例/05-IP工作助手}:/cua-camp/assistant:ro
       - ./crontab:/etc/cron.d/cua-assistant:ro
       # 运行态持久化全部限定在非 root 用户 abc（/config）的专用具名卷
       - cua-config:/config

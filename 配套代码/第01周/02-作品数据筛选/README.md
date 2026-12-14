@@ -1,6 +1,6 @@
-# W2 · Python 与作品数据
+# 02 · Python 与作品数据筛选
 
-> 对应 6 周课第 1 周（06–07 节），主线作业见 第 1 周综合作业。先完成 [W1 初始化](../01-工作台与沙箱/README.md)。本周只处理提供的静态数据，不采集网站、不操作鼠标、不需要模型。
+> 对应 6 周课第 1 周第 05 节前半段。先完成 [01 工作台初始化](../01-工作台与沙箱/README.md)。本节只处理提供的离线静态数据，不采集外部网站、不操作鼠标、不需要调用模型。
 
 ## 文件与字段
 
@@ -30,7 +30,7 @@ cat outputs/selected.json
 .venv/bin/python lessons/W02/works.py lessons/W02/works.example.json outputs/high.json --min-plays 1500
 ```
 
-预期只保留 P001。然后打开 `lessons/W02/works.py`，把 `select_works` 中的条件改为 `work["plays"] >= min_plays and "国标" in work["title"]`，用新输出名 `outputs/gb.json` 再跑默认阈值，预期只保留 P001。解释 P003 为什么被排除。保留代码差异，W3 仍使用原来的 `outputs/selected.json`。
+预期只保留 P001。然后**复制一份新文件** `cp lessons/W02/works.py lessons/W02/works_kw.py`（保留原版 `works.py` 不动，供 `grade.py` 复跑基线），在 `works_kw.py` 里增加 `--keyword` 可选参数，使 `select_works` 只保留 `work["plays"] >= min_plays and (keyword is None or keyword in work["title"])` 的记录，用新输出名 `outputs/gb.json` 传入 `--min-plays 1000 --keyword 国标` 运行，预期只保留 P001。解释 P003 为什么被排除。下一节选题池仍使用原来的 `outputs/selected.json`。
 
 ## 故障练习
 
@@ -43,6 +43,6 @@ echo $?
 
 ## 作业与交接
 
-随堂实验记录可先记在 `evidence/w02.md`（6 周选做归档见 W2 选做归档）；**6 周课必做提交**统一按 第 1 周综合作业 生成个人题面、另存 `lessons/W02/works_kw.py`，提炼 4 小节 `evidence/week1.md`（实际环境 / 失败与修复 / 自主修改 / AI 使用台账）并执行 `.venv/bin/python "$MATERIALS/配套代码/grading/grade.py" --repo . --week 1` 本地自查。W3 读取 `outputs/selected.json`，其中的 `work_id` 和 `source_ref` 必须保留。
+随堂实验记录可先记在 `evidence/w02.md`；**必做提交**统一按个人题面生成 `variant/`、另存 `lessons/W02/works_kw.py`，提炼 4 小节 `evidence/week1.md`（实际环境 / 失败与修复 / 自主修改 / AI 使用台账）并执行 `.venv/bin/python "$MATERIALS/配套代码/grading/grade.py" --repo . --week 1` 本地自查。下游 `topics.py` 读取 `outputs/selected.json`，其中的 `work_id` 和 `source_ref` 必须保留。
 
 旧鼠标示例 `w2_demo.py`、`w2_homework.py`、`check_display.py` 留作历史参考，不是新版作业入口。

@@ -1,13 +1,13 @@
-"""W16 · 信息困境：待确认清单 + 一个澄清回合（收 W12 伏笔，本课差异化高光）。
+"""第 6 周 · 信息澄清示例：待确认清单 + 单轮集中提问。
 
-真实指令往往不干净——「帮我查上周数据做个图」：哪个上周？什么指标？什么图？
-正确反应不是瞎猜、不是硬跑，而是：
-  ① 列「待确认清单」：把所有不确定点攒起来
-  ② 走「一个澄清回合」：**攒够一次问清**（不是每个不确定都打断一次）
-  ③ 中途冒新信息（渐进）：影响当前任务才再问一次
-  ④ 无人值守（EOF）：fail-closed 安全停止并返回非零退出码，不盲猜继续
+真实需求经常缺少必要条件，例如「帮我查上周数据做个图」（未指明日期口径、统计指标与图表类型）。
+稳妥处理步骤：
+  ① 列「待确认清单」：先把所有影响结果的不确定点集中列出来
+  ② 走「单轮集中澄清」：**攒齐一次问清**（避免每遇到一个缺口就打断一次）
+  ③ 中途补充新信息（渐进）：影响当前任务结果时才再次询问
+  ④ 无人值守（EOF）：fail-closed 安全停止并返回非零退出码，不凭猜测继续
 
-跑法（interrupt 版，接 W11 的中断点；依赖见同目录 requirements.txt）：
+跑法（interrupt 版，衔接第 4 周的中断点；依赖见同目录 requirements.txt）：
   printf "1\\n销量\\n柱状\\ny\\n" | python ambiguity.py --demo   # 非交互演示
   python ambiguity.py --demo < /dev/null                        # 无人值守 → fail-closed 退出 1
   python ambiguity.py --demo                                    # 交互：自己答
@@ -42,7 +42,7 @@ def detect_unclear_points(task: str) -> list[str]:
 
 
 def clarify_node(state: TaskState) -> dict:
-    """澄清回合：攒够一次问清，拿到答复再动手——不逐个打断。"""
+    """澄清回合：攒齐一次问清，拿到答复再动手，不逐个打断。"""
     unclear = detect_unclear_points(state["task"])
     if not unclear:
         return {"answers": {}}
@@ -93,7 +93,7 @@ def main(argv=None) -> int:
             print("\n[hold] 无人值守（EOF）→ fail-closed：信息未澄清前安全停止，不盲猜执行。")
             return 1
     print(f"[done] {result['result']}")
-    print("要点：它不瞎猜、不硬跑——待确认清单攒够一次问清；中途新信息影响任务才再问。")
+    print("要点：先列待确认清单一次问清，不凭猜测硬跑；中途出现新信息且影响任务时才再次确认。")
     return 0
 
 

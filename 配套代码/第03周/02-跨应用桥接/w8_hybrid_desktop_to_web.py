@@ -1,20 +1,20 @@
-"""W8 · 混合脚本：桌面取数 → 网页填单 → 截图存档 —— 三条路合奏 + 失败隔离。
+"""第 3 周扩展 · 混合脚本：桌面取数 → 网页填单 → 截图存档（三段组合与失败隔离）。
 
 扩展对照产出物（主线跨应用桥接见贯穿项目 `实战案例/05-IP工作助手/bridge.py`）：
-  - 桌面段：W5 元素级（dogtail/AT-SPI 读 xpad 便签；读不到时按 W4 找图兜底的思路自行扩展）
-  - 网页段：W6 Playwright 填表单、点提交（本地静态表单，file:// 直接开，不用起服务器）
+  - 桌面段：桌面元素级（dogtail/AT-SPI 读 xpad 便签；读不到时可按第 2 周图像定位思路自行扩展）
+  - 网页段：Playwright 填表单、点提交（本地静态表单，file:// 直接打开，不用起外部服务器）
   - 存档段：截图落工作目录 `outputs/w08/archive/`（可用 `--workdir`/`--archive` 指定），文件名带订单号
-段与段**同进程传值**（能简单就别复杂）；网页段翻车时把桌面成果写进中间 JSON，
-`--resume` 续跑不用重取桌面段——这就是「中间文件」的正当用法。
+段与段优先**同进程传值**（能简单就别复杂）；网页段报错失败时把桌面成果写进中间 JSON，
+`--resume` 续跑不用重取桌面段，这就是中间文件的合理用法。
 
 跑法：
   .venv/bin/python w8_hybrid_desktop_to_web.py --demo              # 本地即可跑：桌面段用演示数据
-  .venv/bin/python w8_hybrid_desktop_to_web.py                     # 沙箱里：xpad 便签取「订单号 金额」
+  .venv/bin/python w8_hybrid_desktop_to_web.py                     # 容器里：xpad 便签取「订单号 金额」
   .venv/bin/python w8_hybrid_desktop_to_web.py --demo --break-web  # 网页段故意报错，看失败隔离
   .venv/bin/python w8_hybrid_desktop_to_web.py --resume            # 网页段修好后续跑：从中间 JSON 读回
   .venv/bin/python w8_hybrid_desktop_to_web.py --demo --headful    # 课堂演示：网页段开有头浏览器
 
-说明：桌面真路（xpad + AT-SPI）需在 W1 沙箱容器内运行；`--demo` / 网页段 / 失败隔离可离线本地实测。
+说明：桌面真路（xpad + AT-SPI）需在隔离桌面容器内运行；`--demo` / 网页段 / 失败隔离可离线本地实测。
 依赖：`.venv/bin/python -m pip install -r requirements.txt && .venv/bin/playwright install chromium`。
 """
 from __future__ import annotations
@@ -63,7 +63,7 @@ def read_from_desktop_demo() -> dict[str, str]:
 def read_from_desktop_xpad() -> dict[str, str]:
     """真路：读沙箱 xpad 便签里的「订单号 金额」一行。
 
-    与 W5 元素级定位思路一致（认控件不认像素）：
+    与第 2 周桌面元素级定位思路一致（认控件属性，不依赖固定像素）：
     先在 xpad 贴一张便签，内容一行，如：A2026-0788 328.00
     """
     from dogtail.tree import root            # 惰性 import：本地没装 dogtail 不影响 --demo
@@ -76,14 +76,14 @@ def read_from_desktop_xpad() -> dict[str, str]:
         parts = text.splitlines()[0].split()  # 首行 = 「订单号 金额」
         if len(parts) >= 2:
             return validate_order({"order_id": parts[0], "amount": parts[1]})
-    raise RuntimeError("xpad 便签里没找到「订单号 金额」一行——先贴一张再跑")
+    raise RuntimeError("xpad 便签里没找到「订单号 金额」一行，请先填写一行后再运行")
 
 
 # ───────────────────────── 网页段 + 存档段 ─────────────────────────
 
 def make_local_form(workdir: Path) -> str:
-    """在工作目录下生成本地静态测试表单，返回 file:// 地址——纯前端受理提示，够练填单+截图。"""
-    html = """<!doctype html><meta charset="utf-8"><title>报销录入（W8 测试表单）</title>
+    """在工作目录下生成本地静态测试表单，返回 file:// 地址（纯前端受理提示，用于练习填单与截图）。"""
+    html = """<!doctype html><meta charset="utf-8"><title>报销录入（本地测试表单）</title>
 <style>body{font-family:sans-serif;max-width:26em;margin:3em auto}label{display:block;margin:.8em 0}
 #result{margin-top:1em;padding:.6em;background:#e8f5e9}</style>
 <label>订单号 <input id="order"></label>
@@ -112,8 +112,8 @@ def fill_web_form(
 ) -> str | None:
     """网页段：Playwright 填单提交 + 截图存档；任一步异常返回 None，不抛给上层。
 
-    失败隔离是混合脚本稳定性的一半：网页段翻车，桌面辛苦取的数还在——
-    写进中间 JSON，修好后 --resume 续跑，不用从头再取。
+    失败隔离能保住前序成果：网页段报错失败时，桌面已读取的数据写入中间 JSON，
+    修好后加 --resume 续跑，不用从头重新读取桌面。
     """
     validated = validate_order(order)
     archive_dir.mkdir(parents=True, exist_ok=True)
@@ -134,7 +134,7 @@ def fill_web_form(
             finally:
                 browser.close()
         return str(shot)
-    except Exception as exc:  # noqa: BLE001 —— 网页段兜底：翻车不带崩整条链
+    except Exception as exc:  # noqa: BLE001  # 网页段异常兜底：报错时不丢失桌面取数结果
         print(f"[warn] 网页段失败，桌面数据已保住：{exc}")
         bridge_path.parent.mkdir(parents=True, exist_ok=True)
         bridge_path.write_text(json.dumps(validated, ensure_ascii=False), encoding="utf-8")
@@ -145,7 +145,7 @@ def fill_web_form(
 # ───────────────────────── 主流程：三段合奏 ─────────────────────────
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="W8 混合脚本：桌面取数 → 网页填单 → 截图存档")
+    parser = argparse.ArgumentParser(description="跨应用混合脚本：桌面取数 → 网页填单 → 截图存档")
     parser.add_argument("--demo", action="store_true", help="桌面段用演示数据（本地无沙箱可跑）")
     parser.add_argument("--resume", action="store_true", help="跳过桌面段，从中间 JSON 读回上次成果")
     parser.add_argument("--break-web", action="store_true", help="故意弄坏网页段，验证失败隔离")
@@ -180,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"[ok] 桌面段取到：{order}")
 
-    # ── 网页段 + 存档段：函数内已做失败隔离，翻车不丢桌面成果 ──
+    # ── 网页段 + 存档段：函数内已做失败隔离，报错时不丢桌面成果 ──
     form_url = "file:///nonexistent/w8_form.html" if args.break_web else make_local_form(workdir)
     shot = fill_web_form(order, form_url, archive_dir=archive_dir, bridge_path=bridge_path, headful=args.headful)
     if shot:

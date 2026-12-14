@@ -4,5 +4,5 @@
 
 | 模块 | 目录 | 核心内容 |
 |---|---|---|
-| 01 | [01-轨迹评测与成本](01-轨迹评测与成本/README.md) | `evaluate.py` 双维评测、`trace.py` 脱敏轨迹、`cost.py` 成本核算 |
-| 02 | [02-跨业务迁移样例](02-跨业务迁移样例/README.md) | `DOC001` 文档台账迁移样板（`case_doc001_migration.py`）、`ambiguity.py` 与多业务案例 |
+| 01 | [01-轨迹评测与成本](01-轨迹评测与成本/README.md) | `evaluate.py` 双维评测、`trace.py` 脱敏轨迹、`cost.py` 成本核算与 `samples/` 脱敏用量样本 |
+| 02 | [02-跨业务迁移样例](02-跨业务迁移样例/README.md) | 口播知识库迁移示例（`knowledge_lib_demo.py`）、`DOC001` 与四大行业迁移样板（`case_doc001_migration.py`）、`ambiguity.py` 与多业务案例 |
